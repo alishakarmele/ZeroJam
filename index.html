@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO JAM | Smart City Traffic Telemetry</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --gold-100: #fffbeb;
+      --gold-300: #fde047;
+      --gold-400: #fbbf24;
+      --gold-500: #f59e0b;
+      --gold-700: #b45309;
+      --cyan-400: #38bdf8;
+      --emerald-400: #34d399;
+      --rose-400: #fb7185;
+      --panel-bg: rgba(9, 8, 6, 0.74);
+      --panel-border: rgba(251, 191, 36, 0.22);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000000;
+      overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+    }
+
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.75) 100%);
+    }
+
+    /* =========================================================
+       1. CINEMATIC HERO OVERLAY
+       ========================================================= */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.1) 75%);
+    }
+    #overlay.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    #overlay.hidden-hero {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(1.04);
+    }
+
+    .tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--gold-300);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(3.8rem, 9.5vw, 7.4rem);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      background: linear-gradient(135deg, #fffbeb 18%, #fbbf24 58%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 34px rgba(245, 158, 11, 0.55));
+    }
+
+    .hero-sub {
+      color: rgba(254, 243, 199, 0.85);
+      font-size: 1.05rem;
+      margin-top: 14px;
+      margin-bottom: 30px;
+      letter-spacing: 0.05em;
+    }
+
+    #enterDashboardBtn {
+      pointer-events: auto;
+      font-family: "Space Grotesk", sans-serif;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #090600;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: none;
+      padding: 15px 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.55);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    #enterDashboardBtn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 46px rgba(251, 191, 36, 0.88);
+    }
+
+    /* =========================================================
+       2. COMMAND HUD DASHBOARD
+       ========================================================= */
+    #dashboard {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 24px 20px;
+      gap: 14px;
+      background: rgba(3, 3, 4, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+    }
+    #dashboard.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Top HUD Bar */
+    .hud-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-beacon {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold-400);
+      box-shadow: 0 0 12px var(--gold-400);
+      animation: pulseBeacon 1.8s infinite ease-in-out;
+    }
+    @keyframes pulseBeacon {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .hud-brand-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.14em;
+      background: linear-gradient(135deg, #fffbeb, #fbbf24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(251, 191, 36, 0.25);
+    }
+
+    .hud-subtitle {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: rgba(254, 243, 199, 0.65);
+      letter-spacing: 0.1em;
+    }
+
+    /* Segmented Scenario Switcher */
+    .scenario-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.16);
+    }
+
+    .pill-tab {
+      font-family: "Inter", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(254, 243, 199, 0.72);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-tab:hover {
+      color: #ffffff;
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .pill-tab.active {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #090600;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+
+    .map-back-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold-300);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .map-back-btn:hover {
+      background: rgba(251, 191, 36, 0.24);
+      color: #ffffff;
+    }
+
+    /* Main 3-Column Bento Grid */
+    .hud-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr 325px;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    @media (max-width: 1120px) {
+      .hud-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 251, 235, 0.07);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.14);
+      gap: 10px;
+    }
+
+    .panel-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-400);
+    }
+
+    /* Center View Switcher (Topology vs Graph) */
+    .view-switch {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(254, 243, 199, 0.65);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .view-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      color: var(--gold-300);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    /* Left Panel: Sleek Sensor Controls */
+    .sensor-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sensor-field {
+      background: rgba(18, 16, 12, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sensor-field:focus-within {
+      border-color: var(--gold-400);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+
+    .sensor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .sensor-name {
+      font-size: 0.75rem;
+      color: rgba(255, 251, 235, 0.82);
+      font-weight: 500;
+    }
+
+    .sensor-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.06em;
+    }
+    .tag-in { background: rgba(52, 211, 153, 0.15); color: var(--emerald-400); }
+    .tag-out { background: rgba(251, 113, 133, 0.15); color: var(--rose-400); }
+    .tag-loop { background: rgba(251, 191, 36, 0.15); color: var(--gold-300); }
+
+    .sensor-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sensor-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sensor-input::placeholder {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: rgba(254, 243, 199, 0.38);
+    }
+
+    .sensor-unit {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: rgba(254, 243, 199, 0.45);
+    }
+
+    /* Parametric Slider Card */
+    .param-card {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: none;
+    }
+    .param-card.visible { display: block; }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--cyan-400);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"].hud-slider {
+      width: 100%;
+      accent-color: var(--cyan-400);
+      cursor: pointer;
+    }
+
+    .compute-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #090600;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .compute-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(251, 191, 36, 0.55);
+    }
+
+    /* Center Panel: Interactive Stage */
+    .center-stage {
+      position: relative;
+      justify-content: space-between;
+      background: radial-gradient(circle at center, rgba(24, 20, 12, 0.78) 0%, rgba(8, 7, 5, 0.88) 100%);
+    }
+
+    .status-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .chip-valid {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--emerald-400);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .chip-param {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan-400);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .chip-error {
+      background: rgba(251, 113, 133, 0.15);
+      color: var(--rose-400);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    .stage-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+      position: relative;
+    }
+
+    .stage-view {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .stage-view.active {
+      display: flex;
+    }
+
+    /* Analytics Graph Canvas */
+    #telemetryChart {
+      width: 100%;
+      height: 295px;
+      border-radius: 12px;
+      background: rgba(5, 4, 3, 0.55);
+      border: 1px solid rgba(251, 191, 36, 0.14);
+    }
+
+    .chart-caption {
+      margin-top: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: rgba(254, 243, 199, 0.65);
+      text-align: center;
+    }
+
+    /* Animated dashed traffic flow inside SVG */
+    .flow-stream {
+      stroke-dasharray: 8 10;
+      animation: dashFlow 1.2s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(251, 191, 36, 0.14);
+    }
+
+    .kpi-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .kpi-title {
+      font-size: 0.66rem;
+      color: rgba(254, 243, 199, 0.58);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .kpi-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-300);
+      margin-top: 2px;
+    }
+
+    /* Right Panel: Road Utilization Bars & Conservation Proof */
+    .road-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .road-card {
+      background: rgba(18, 16, 12, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .road-card:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      transform: translateX(-2px);
+    }
+
+    .road-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .road-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #fffbeb;
+    }
+    .road-flow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-400);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+    }
+
+    .proof-box {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      line-height: 1.6;
+      color: rgba(254, 243, 199, 0.85);
+    }
+
+    .diagnosis-banner {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="vignette"></div>
+
+  <!-- 1. CINEMATIC HERO OVERLAY -->
+  <div id="overlay">
+    <span class="tag">LIVE URBAN MOBILITY NETWORK</span>
+    <h1>ZERO JAM</h1>
+    <p class="hero-sub">Real-Time City Traffic Flow & Junction Conservation Engine</p>
+    <button id="enterDashboardBtn">Enter Dashboard →</button>
+  </div>
+
+  <!-- 2. SLEEK TELEMETRY COMMAND DASHBOARD -->
+  <section id="dashboard">
+    <!-- Top HUD Header -->
+    <header class="hud-topbar">
+      <div class="hud-brand">
+        <span class="live-beacon"></span>
+        <span class="hud-brand-title">ZERO JAM</span>
+        <span class="hud-divider"></span>
+        <span class="hud-subtitle">FLOW CONSERVATION TELEMETRY</span>
+      </div>
+
+      <!-- Segmented Scenario Presets -->
+      <div class="scenario-pills">
+        <button class="pill-tab active" id="presetBalanced">Balanced Grid</button>
+        <button class="pill-tab" id="presetInfinite">Broken Sensor (∞)</button>
+        <button class="pill-tab" id="presetConflict">Gridlock Conflict</button>
+      </div>
+
+      <button id="backToHeroBtn" class="map-back-btn">← SATELLITE MAP</button>
+    </header>
+
+    <!-- Main 3-Column Bento Grid -->
+    <div class="hud-grid">
+      <!-- LEFT PANEL: Sensor Inputs -->
+      <aside class="glass-panel">
+        <div class="panel-header">
+          <span class="panel-label">01 // Sensor Telemetry</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: rgba(254,243,199,0.5);">VEH / HR</span>
+        </div>
+
+        <div class="sensor-group">
+          <div class="sensor-field">
+            <div class="sensor-top">
+              <span class="sensor-name">Junction A Entry</span>
+              <span class="sensor-tag tag-in">INFLOW</span>
+            </div>
+            <div class="sensor-input-row">
+              <input type="number" id="inA" class="sensor-input" value="400" />
+              <span class="sensor-unit">v/h</span>
+            </div>
+          </div>
+
+          <div class="sensor-field">
+            <div class="sensor-top">
+              <span class="sensor-name">Junction B Exit</span>
+              <span class="sensor-tag tag-out">OUTFLOW</span>
+            </div>
+            <div class="sensor-input-row">
+              <input type="number" id="outB" class="sensor-input" value="300" />
+              <span class="sensor-unit">v/h</span>
+            </div>
+          </div>
+
+          <div class="sensor-field">
+            <div class="sensor-top">
+              <span class="sensor-name">Junction C Entry</span>
+              <span class="sensor-tag tag-in">INFLOW</span>
+            </div>
+            <div class="sensor-input-row">
+              <input type="number" id="inC" class="sensor-input" value="200" />
+              <span class="sensor-unit">v/h</span>
+            </div>
+          </div>
+
+          <div class="sensor-field">
+            <div class="sensor-top">
+              <span class="sensor-name">Junction D Exit</span>
+              <span class="sensor-tag tag-out">OUTFLOW</span>
+            </div>
+            <div class="sensor-input-row">
+              <input type="number" id="outD" class="sensor-input" value="300" />
+              <span class="sensor-unit">v/h</span>
+            </div>
+          </div>
+
+          <div class="sensor-field">
+            <div class="sensor-top">
+              <span class="sensor-name">Loop D → A Sensor (x₄)</span>
+              <span class="sensor-tag tag-loop">INTERNAL</span>
+            </div>
+            <div class="sensor-input-row">
+              <input type="number" id="roadX4" class="sensor-input" value="150" placeholder="Blank = Offline Sensor" />
+              <span class="sensor-unit">v/h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free Variable Slider (Parametric Mode) -->
+        <div id="paramSliderBox" class="param-card">
+          <div class="param-header">
+            <span>FREE PARAMETER (t)</span>
+            <span id="paramTVal">t = 100 v/h</span>
+          </div>
+          <input type="range" id="paramSlider" class="hud-slider" min="0" max="600" value="100" />
+        </div>
+
+        <button id="solveBtn" class="compute-btn" style="margin-top: 12px;">
+          ⚡ Solve Network Flow
+        </button>
+      </aside>
+
+      <!-- CENTER PANEL: Topology Blueprint & Telemetry Graph Switcher -->
+      <main class="glass-panel center-stage">
+        <div class="panel-header">
+          <div class="view-switch">
+            <button class="view-btn active" id="tabTopology">TOPOLOGY</button>
+            <button class="view-btn" id="tabGraph">ANALYTICS GRAPH</button>
+          </div>
+          <span id="statusBadge" class="status-chip chip-valid">● UNIQUE SOLUTION</span>
+        </div>
+
+        <div class="stage-container">
+          <!-- VIEW A: Animated Junction Topology -->
+          <div class="stage-view active" id="viewTopology">
+            <svg viewBox="0 0 500 340" style="width: 100%; max-height: 325px;">
+              <defs>
+                <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                </marker>
+                <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                </marker>
+                <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                </marker>
+                <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                </marker>
+                <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                </marker>
+              </defs>
+
+              <g stroke="rgba(251, 191, 36, 0.06)" stroke-width="1">
+                <line x1="145" y1="20" x2="145" y2="320" />
+                <line x1="355" y1="20" x2="355" y2="320" />
+                <line x1="30" y1="85" x2="470" y2="85" />
+                <line x1="30" y1="255" x2="470" y2="255" />
+              </g>
+
+              <line x1="25" y1="85" x2="112" y2="85" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
+              <text id="svgInA" x="24" y="72" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 400</text>
+
+              <line x1="388" y1="85" x2="475" y2="85" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
+              <text id="svgOutB" x="405" y="72" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
+
+              <line x1="475" y1="255" x2="388" y2="255" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
+              <text id="svgInC" x="408" y="242" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 200</text>
+
+              <line x1="112" y1="255" x2="25" y2="255" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
+              <text id="svgOutD" x="24" y="242" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
+
+              <line id="roadBase1" x1="175" y1="85" x2="325" y2="85" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine1" x1="175" y1="85" x2="322" y2="85" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="200" y="52" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX1" x="250" y="68" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₁ = 550</text>
+
+              <line id="roadBase2" x1="355" y1="115" x2="355" y2="225" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine2" x1="355" y1="115" x2="355" y2="222" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="372" y="158" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX2" x="422" y="174" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₂ = 250</text>
+
+              <line id="roadBase3" x1="325" y1="255" x2="175" y2="255" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine3" x1="325" y1="255" x2="178" y2="255" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="200" y="266" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX3" x="250" y="282" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₃ = 450</text>
+
+              <line id="roadBase4" x1="145" y1="225" x2="145" y2="115" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine4" x1="145" y1="225" x2="145" y2="118" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="28" y="158" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX4" x="78" y="174" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₄ = 150</text>
+
+              <g>
+                <circle cx="145" cy="85" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="145" cy="85" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="145" y="90" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">A</text>
+              </g>
+              <g>
+                <circle cx="355" cy="85" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="355" cy="85" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="355" y="90" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">B</text>
+              </g>
+              <g>
+                <circle cx="355" cy="255" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="355" cy="255" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="355" y="260" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">C</text>
+              </g>
+              <g>
+                <circle cx="145" cy="255" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="145" cy="255" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="145" y="260" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">D</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- VIEW B: Real-Time Telemetry Graph -->
+          <div class="stage-view" id="viewGraph">
+            <canvas id="telemetryChart"></canvas>
+            <div class="chart-caption" id="chartCaption">
+              CORRIDOR VOLUME (VEH/HR) VS. 800 V/H CONGESTION THRESHOLD
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom KPI Summary Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-title">Total Inflow</div>
+            <div id="totalIn" class="kpi-val">600 v/h</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Total Outflow</div>
+            <div id="totalOut" class="kpi-val">600 v/h</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Net Balance</div>
+            <div id="netDelta" class="kpi-val" style="color: #34d399;">0 (BALANCED)</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL: Segment Load & Mathematical Proof -->
+      <aside class="glass-panel">
+        <div class="panel-header">
+          <span class="panel-label">03 // Corridor Load & Proof</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: rgba(254,243,199,0.5);">CAP: 800</span>
+        </div>
+
+        <div class="road-cards">
+          <div class="road-card">
+            <div class="road-card-top">
+              <span class="road-title">Corridor A → B (x₁)</span>
+              <span id="tileX1" class="road-flow">550 v/h</span>
+            </div>
+            <div class="progress-track">
+              <div id="barX1" class="progress-fill" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <div class="road-card">
+            <div class="road-card-top">
+              <span class="road-title">Corridor B → C (x₂)</span>
+              <span id="tileX2" class="road-flow">250 v/h</span>
+            </div>
+            <div class="progress-track">
+              <div id="barX2" class="progress-fill" style="width: 31%;"></div>
+            </div>
+          </div>
+
+          <div class="road-card">
+            <div class="road-card-top">
+              <span class="road-title">Corridor C → D (x₃)</span>
+              <span id="tileX3" class="road-flow">450 v/h</span>
+            </div>
+            <div class="progress-track">
+              <div id="barX3" class="progress-fill" style="width: 56%;"></div>
+            </div>
+          </div>
+
+          <div class="road-card">
+            <div class="road-card-top">
+              <span class="road-title">Corridor D → A (x₄)</span>
+              <span id="tileX4" class="road-flow">150 v/h</span>
+            </div>
+            <div class="progress-track">
+              <div id="barX4" class="progress-fill" style="width: 19%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnosis Status -->
+        <div id="resultAlert" class="diagnosis-banner" style="background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: #a7f3d0;">
+          <strong>Verified Grid:</strong> Unique non-negative flow conserved at all 4 junctions.
+        </div>
+
+        <!-- Live Linear Equation Verification -->
+        <div class="proof-box" id="equationLog">
+          <div>[A] 400 + 150 = 550 ✓</div>
+          <div>[B] 550 = 300 + 250 ✓</div>
+          <div>[C] 250 + 200 = 450 ✓</div>
+          <div>[D] 450 = 300 + 150 ✓</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Fullscreen 3D Canvas -->
+  <canvas id="c"></canvas>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById('c');
+    const overlay = document.getElementById('overlay');
+    const enterDashboardBtn = document.getElementById('enterDashboardBtn');
+    const backToHeroBtn = document.getElementById('backToHeroBtn');
+    const dashboard = document.getElementById('dashboard');
+
+    // =========================================================
+    // 1. THREE.JS GLOBE + TOKYO/AMSTERDAM TRAFFIC MAP
+    // =========================================================
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.FogExp2(0x000000, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 250);
+
+    function makeDotSprite() {
+      const cv = document.createElement('canvas');
+      cv.width = 64; cv.height = 64;
+      const ctx = cv.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0.0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.22, 'rgba(255,228,135,0.95)');
+      g.addColorStop(0.55, 'rgba(245,158,11,0.38)');
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(cv);
+    }
+    const dotTex = makeDotSprite();
+
+    const globeGroup = new THREE.Group();
+    globeGroup.rotation.z = 0.23;
+    globeGroup.rotation.x = 0.16;
+    scene.add(globeGroup);
+
+    const R = 2.65;
+
+    const graticuleCanvas = document.createElement('canvas');
+    graticuleCanvas.width = 1024; graticuleCanvas.height = 512;
+    const gctx = graticuleCanvas.getContext('2d');
+    gctx.fillStyle = '#020203';
+    gctx.fillRect(0, 0, 1024, 512);
+    gctx.strokeStyle = 'rgba(251, 191, 36, 0.09)';
+    gctx.lineWidth = 1;
+    for (let x = 0; x <= 1024; x += 32) { gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, 512); gctx.stroke(); }
+    for (let y = 0; y <= 512; y += 32) { gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(1024, y); gctx.stroke(); }
+
+    globeGroup.add(new THREE.Mesh(
+      new THREE.SphereGeometry(R * 0.992, 64, 64),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(graticuleCanvas) })
+    ));
+
+    const rimMat = new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      uniforms: { uLight: { value: new THREE.Vector3(0.55, 0.8, 0.35).normalize() } },
+      vertexShader: `
+        varying vec3 vN; varying vec3 vV;
+        void main() {
+          vN = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vV = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uLight; varying vec3 vN; varying vec3 vV;
+        void main() {
+          float fres = pow(1.0 - max(dot(normalize(vV), vN), 0.0), 3.1);
+          float dir = smoothstep(-0.3, 0.95, dot(vN, uLight));
+          float glow = fres * (0.28 + 1.75 * dir);
+          gl_FragColor = vec4(vec3(1.0, 0.82, 0.3) * glow, glow * 0.96);
+        }
+      `
+    });
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 64, 64), rimMat));
+
+    const haloMat = new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.BackSide,
+      vertexShader: `
+        varying vec3 vN; varying vec3 vV;
+        void main() {
+          vN = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vV = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vN; varying vec3 vV;
+        void main() {
+          float intensity = pow(0.65 - dot(vN, normalize(vV)), 3.0);
+          gl_FragColor = vec4(1.0, 0.72, 0.2, 1.0) * intensity * 0.6;
+        }
+      `
+    });
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 64, 64), haloMat));
+
+    function latLngToVec3(lat, lng, radius) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lng + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    const hubs = [
+      { lat: 40.7, lng: -74.0 }, { lat: 34.0, lng: -118.2 }, { lat: 41.8, lng: -87.6 },
+      { lat: 19.4, lng: -99.1 }, { lat: -23.5, lng: -46.6 }, { lat: -34.6, lng: -58.4 },
+      { lat: 51.5, lng: -0.1 },  { lat: 48.8, lng: 2.3 },    { lat: 52.5, lng: 13.4 },
+      { lat: 55.7, lng: 37.6 },  { lat: 30.0, lng: 31.2 },   { lat: 6.5, lng: 3.4 },
+      { lat: -26.2, lng: 28.0 }, { lat: 25.2, lng: 55.3 },   { lat: 28.6, lng: 77.2 },
+      { lat: 19.0, lng: 72.8 },  { lat: 12.9, lng: 77.6 },   { lat: 1.3, lng: 103.8 },
+      { lat: 31.2, lng: 121.5 }, { lat: 39.9, lng: 116.4 },  { lat: 35.6, lng: 139.7 },
+      { lat: -33.8, lng: 151.2 }
+    ];
+
+    hubs.forEach((h, idx) => {
+      if (idx % 3 === 0) {
+        const pos = latLngToVec3(h.lat, h.lng, R * 1.006);
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.05, 0.068, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+        );
+        ring.position.copy(pos);
+        ring.lookAt(0, 0, 0);
+        globeGroup.add(ring);
+      }
+    });
+
+    const globePulses = [];
+    for (let i = 0; i < hubs.length; i++) {
+      for (let j = i + 1; j < hubs.length; j++) {
+        const dLat = hubs[i].lat - hubs[j].lat;
+        const dLng = hubs[i].lng - hubs[j].lng;
+        const dist = Math.sqrt(dLat * dLat + dLng * dLng);
+        if (dist < 68 || (i % 4 === 0 && j % 5 === 0)) {
+          const p1 = latLngToVec3(hubs[i].lat, hubs[i].lng, R * 1.004);
+          const p2 = latLngToVec3(hubs[j].lat, hubs[j].lng, R * 1.004);
+          const archHeight = R * (1.015 + Math.min(0.11, dist * 0.0012));
+          const mid = p1.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(archHeight);
+          const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+          globeGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),
+            new THREE.LineBasicMaterial({
+              color: dist < 45 ? 0xfde047 : 0xf59e0b,
+              transparent: true,
+              opacity: dist < 45 ? 0.36 : 0.2,
+              blending: THREE.AdditiveBlending
+            })
+          ));
+          const pMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.022, 6, 6),
+            new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+          );
+          globeGroup.add(pMesh);
+          globePulses.push({ mesh: pMesh, curve, t: Math.random(), speed: 0.003 + Math.random() * 0.004 });
+        }
+      }
+    }
+
+    function populateGlobePoints(imgData, w, h) {
+      const landPts = [], landCols = [], seaPts = [];
+      const total = 85000;
+      const phiGolden = (1 + Math.sqrt(5)) / 2;
+      const cWhiteGold = new THREE.Color(0xffffff);
+      const cBrightGold = new THREE.Color(0xfde047);
+      const cAmber = new THREE.Color(0xf59e0b);
+      const cDeep = new THREE.Color(0x92400e);
+
+      for (let i = 0; i < total; i++) {
+        const theta = (2 * Math.PI * i) / phiGolden;
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / total);
+        const x = Math.sin(phi) * Math.cos(theta);
+        const y = Math.cos(phi);
+        const z = Math.sin(phi) * Math.sin(theta);
+        const lat = 90 - (phi * 180) / Math.PI;
+        const lng = (Math.atan2(z, -x) * 180) / Math.PI;
+
+        let isLandPoint = false;
+        let coastBoost = false;
+
+        if (imgData) {
+          const u = 0.5 + Math.atan2(z, -x) / (2 * Math.PI);
+          const v = 0.5 - Math.asin(y) / Math.PI;
+          const px = Math.min(w - 1, Math.floor(u * w));
+          const py = Math.min(h - 1, Math.floor(v * h));
+          const val = imgData[(py * w + px) * 4];
+          isLandPoint = val < 95;
+          if (isLandPoint && px > 2 && px < w - 3 && py > 2 && py < h - 3) {
+            const n1 = imgData[(py * w + (px - 2)) * 4];
+            const n2 = imgData[(py * w + (px + 2)) * 4];
+            const n3 = imgData[((py - 2) * w + px) * 4];
+            if (n1 > 110 || n2 > 110 || n3 > 110) coastBoost = true;
+          }
+        } else {
+          const wLat = lat + Math.sin(lng * 0.18) * 3.5;
+          const wLng = lng + Math.cos(lat * 0.18) * 4.5;
+          const blobs = [
+            { lat: 54, lng: -112, rLat: 15, rLng: 32 }, { lat: 41, lng: -96, rLat: 13, rLng: 22 },
+            { lat: 22, lng: -101, rLat: 8, rLng: 9 },   { lat: 68, lng: -42, rLat: 10, rLng: 16 },
+            { lat: -8, lng: -60, rLat: 14, rLng: 16 },   { lat: -26, lng: -58, rLat: 15, rLng: 10 },
+            { lat: 50, lng: 14, rLat: 10, rLng: 18 },    { lat: 18, lng: 18, rLat: 15, rLng: 22 },
+            { lat: -14, lng: 24, rLat: 16, rLng: 14 },   { lat: 56, lng: 84, rLat: 15, rLng: 52 },
+            { lat: 35, lng: 104, rLat: 15, rLng: 26 },   { lat: 21, lng: 78, rLat: 11, rLng: 9 },
+            { lat: -25, lng: 134, rLat: 10, rLng: 16 }
+          ];
+          for (const b of blobs) {
+            const d1 = (wLat - b.lat) / b.rLat, d2 = (wLng - b.lng) / b.rLng;
+            if (d1 * d1 + d2 * d2 <= 1) { isLandPoint = true; break; }
+          }
+        }
+
+        if (isLandPoint) {
+          let nearHub = false;
+          for (let hIdx = 0; hIdx < hubs.length; hIdx++) {
+            const d1 = lat - hubs[hIdx].lat, d2 = lng - hubs[hIdx].lng;
+            if (d1 * d1 + d2 * d2 < 36) { nearHub = true; break; }
+          }
+          landPts.push(x * R, y * R, z * R);
+          const r = Math.random();
+          const col = nearHub || coastBoost
+            ? (r > 0.35 ? cWhiteGold : cBrightGold)
+            : (r > 0.55 ? cBrightGold : r > 0.2 ? cAmber : cDeep);
+          landCols.push(col.r, col.g, col.b);
+        } else if (Math.random() < 0.04) {
+          seaPts.push(x * R, y * R, z * R);
+        }
+      }
+
+      const landGeo = new THREE.BufferGeometry();
+      landGeo.setAttribute('position', new THREE.Float32BufferAttribute(landPts, 3));
+      landGeo.setAttribute('color', new THREE.Float32BufferAttribute(landCols, 3));
+      globeGroup.add(new THREE.Points(landGeo, new THREE.PointsMaterial({
+        size: 0.028, map: dotTex, vertexColors: true, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false
+      })));
+
+      const seaGeo = new THREE.BufferGeometry();
+      seaGeo.setAttribute('position', new THREE.Float32BufferAttribute(seaPts, 3));
+      globeGroup.add(new THREE.Points(seaGeo, new THREE.PointsMaterial({
+        size: 0.018, color: 0x94a3b8, transparent: true, opacity: 0.2, depthWrite: false
+      })));
+    }
+
+    const worldImg = new Image();
+    worldImg.crossOrigin = 'anonymous';
+    worldImg.src = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_specular_2048.jpg';
+    worldImg.onload = () => {
+      const mc = document.createElement('canvas');
+      mc.width = 800; mc.height = 400;
+      const mctx = mc.getContext('2d');
+      mctx.drawImage(worldImg, 0, 0, 800, 400);
+      populateGlobePoints(mctx.getImageData(0, 0, 800, 400).data, 800, 400);
+    };
+    worldImg.onerror = () => populateGlobePoints(null, 0, 0);
+
+    function makeOrbit(rad, rx, rz, col, op) {
+      const pts = [];
+      for (let i = 0; i <= 180; i++) {
+        const a = (i / 180) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad));
+      }
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineDashedMaterial({ color: col, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: op })
+      );
+      line.computeLineDistances();
+      line.rotation.x = rx;
+      line.rotation.z = rz;
+      globeGroup.add(line);
+      return line;
+    }
+    const orbit1 = makeOrbit(R * 1.03, 0.55, -0.35, 0xe2e8f0, 0.36);
+    const orbit2 = makeOrbit(R * 1.06, -0.75, 0.42, 0xfbbf24, 0.28);
+    const orbit3 = makeOrbit(R * 1.01, 1.15, 0.15, 0x94a3b8, 0.22);
+
+    const dustPts = new Float32Array(1500 * 3);
+    for (let i = 0; i < 1500; i++) {
+      dustPts[i * 3] = (Math.random() - 0.5) * 28;
+      dustPts[i * 3 + 1] = (Math.random() - 0.5) * 20;
+      dustPts[i * 3 + 2] = (Math.random() - 0.5) * 24 - 4;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPts, 3));
+    const starDust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      size: 0.036, map: dotTex, color: 0xfde68a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(starDust);
+
+    // High-Res Tokyo / Amsterdam Cartography Map
+    const cityGroup = new THREE.Group();
+    cityGroup.visible = false;
+    scene.add(cityGroup);
+
+    const mapSize = 2048;
+    const mapCanvas = document.createElement('canvas');
+    mapCanvas.width = mapSize; mapCanvas.height = mapSize;
+    const ctx = mapCanvas.getContext('2d');
+
+    ctx.fillStyle = '#010102';
+    ctx.fillRect(0, 0, mapSize, mapSize);
+    const cx = mapSize * 0.48, cy = mapSize * 0.52;
+
+    function drawOrganicLoop(radiusX, radiusY, wobbleAmp, lineWidth, strokeStyle, glowBlur) {
+      ctx.save();
+      ctx.beginPath();
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const w = Math.sin(a * 3 + radiusX * 0.01) * wobbleAmp + Math.cos(a * 5 - radiusY * 0.008) * (wobbleAmp * 0.45);
+        const x = cx + Math.cos(a) * (radiusX + w);
+        const y = cy + Math.sin(a) * (radiusY + w);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = strokeStyle;
+      if (glowBlur > 0) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = glowBlur; }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (let d = 0; d < 26; d++) {
+      const dist = Math.pow(Math.random(), 0.85) * 760;
+      const ang = Math.random() * Math.PI * 2;
+      const dx = cx + Math.cos(ang) * dist, dy = cy + Math.sin(ang) * dist;
+      const blockRot = (Math.floor(Math.random() * 6) * Math.PI) / 12 + (Math.random() - 0.5) * 0.2;
+      const cols = 6 + Math.floor(Math.random() * 10), rows = 6 + Math.floor(Math.random() * 10);
+      const cellW = 14 + Math.random() * 10, cellH = 14 + Math.random() * 10;
+
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(blockRot);
+      ctx.strokeStyle = dist < 320 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(217, 119, 6, 0.14)';
+      ctx.lineWidth = 1.1;
+      for (let c = -cols / 2; c <= cols / 2; c++) {
+        ctx.beginPath(); ctx.moveTo(c * cellW, (-rows / 2) * cellH); ctx.lineTo(c * cellW, (rows / 2) * cellH); ctx.stroke();
+      }
+      for (let r = -rows / 2; r <= rows / 2; r++) {
+        ctx.beginPath(); ctx.moveTo((-cols / 2) * cellW, r * cellH); ctx.lineTo((cols / 2) * cellW, r * cellH); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 14000; i++) {
+      const r = Math.pow(Math.random(), 1.75) * 920;
+      const a = Math.random() * Math.PI * 2;
+      const x = cx + Math.cos(a) * r + (Math.random() - 0.5) * 18;
+      const y = cy + Math.sin(a) * r + (Math.random() - 0.5) * 18;
+      const size = r < 220 ? 1.8 : 1.2;
+      ctx.fillStyle = r < 180 ? 'rgba(255, 251, 235, 0.72)' : r < 450 ? 'rgba(251, 191, 36, 0.52)' : 'rgba(217, 119, 6, 0.35)';
+      ctx.fillRect(x, y, size, size);
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, cy - 260);
+    ctx.bezierCurveTo(mapSize * 0.32, cy - 80, mapSize * 0.55, cy - 340, mapSize * 0.74, cy + 40);
+    ctx.bezierCurveTo(mapSize * 0.85, cy + 240, mapSize * 0.92, cy + 450, mapSize, mapSize * 0.88);
+    ctx.lineWidth = 46;
+    ctx.strokeStyle = '#010102';
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.globalCompositeOperation = 'lighter';
+    drawOrganicLoop(175, 160, 18, 3.2, 'rgba(255, 243, 199, 0.88)', 14);
+    drawOrganicLoop(330, 305, 28, 4.2, 'rgba(253, 224, 71, 0.92)', 18);
+    drawOrganicLoop(535, 495, 38, 3.6, 'rgba(251, 191, 36, 0.78)', 14);
+    drawOrganicLoop(770, 720, 46, 2.5, 'rgba(217, 119, 6, 0.55)', 8);
+
+    const highwayCurves3D = [];
+    const planeWorldSize = 42;
+    const radialCount = 14;
+
+    for (let k = 0; k < radialCount; k++) {
+      const baseAng = (k / radialCount) * Math.PI * 2 + 0.12;
+      const pts2D = [], pts3D = [];
+      for (let s = 0; s <= 16; s++) {
+        const dist = 45 + (s / 16) * 960;
+        const bend = Math.sin(s * 0.42 + k * 1.1) * 0.13 + Math.cos(s * 0.22 - k) * 0.07;
+        const ang = baseAng + bend;
+        const px = cx + Math.cos(ang) * dist, py = cy + Math.sin(ang) * dist;
+        pts2D.push({ x: px, y: py });
+        pts3D.push(new THREE.Vector3(((px / mapSize) - 0.5) * planeWorldSize, 0.04, ((py / mapSize) - 0.5) * planeWorldSize));
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts2D[0].x, pts2D[0].y);
+      for (let i = 1; i < pts2D.length - 1; i++) {
+        const xc = (pts2D[i].x + pts2D[i + 1].x) / 2, yc = (pts2D[i].y + pts2D[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts2D[i].x, pts2D[i].y, xc, yc);
+      }
+      ctx.lineWidth = k % 2 === 0 ? 3.6 : 2.2;
+      ctx.strokeStyle = k % 2 === 0 ? 'rgba(255, 247, 214, 0.92)' : 'rgba(251, 191, 36, 0.72)';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = k % 2 === 0 ? 16 : 8;
+      ctx.stroke();
+      ctx.restore();
+      highwayCurves3D.push(new THREE.CatmullRomCurve3(pts3D));
+    }
+
+    for (let h = 0; h < 22; h++) {
+      const r = Math.pow(Math.random(), 1.3) * 480, a = Math.random() * Math.PI * 2;
+      const hx = cx + Math.cos(a) * r, hy = cy + Math.sin(a) * r;
+      const radGrad = ctx.createRadialGradient(hx, hy, 0, hx, hy, 22);
+      radGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      radGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.45)');
+      radGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = radGrad;
+      ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const cityMapTex = new THREE.CanvasTexture(mapCanvas);
+    cityMapTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const cityPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(planeWorldSize, planeWorldSize),
+      new THREE.MeshBasicMaterial({ map: cityMapTex })
+    );
+    cityPlane.rotation.x = -Math.PI / 2;
+    cityGroup.add(cityPlane);
+
+    const trafficCount = 260;
+    const trafficPositions = new Float32Array(trafficCount * 3);
+    const trafficData = [];
+    for (let i = 0; i < trafficCount; i++) {
+      trafficData.push({
+        curve: highwayCurves3D[i % highwayCurves3D.length],
+        t: Math.random(),
+        speed: (0.0008 + Math.random() * 0.0018) * (Math.random() > 0.3 ? 1 : -1)
+      });
+    }
+    const trafficGeo = new THREE.BufferGeometry();
+    trafficGeo.setAttribute('position', new THREE.BufferAttribute(trafficPositions, 3));
+    cityGroup.add(new THREE.Points(trafficGeo, new THREE.PointsMaterial({
+      size: 0.24, map: dotTex, color: 0xfffbeb, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+    })));
+
+    // =========================================================
+    // 2. INTRO TIMELINE & DASHBOARD NAVIGATION
+    // =========================================================
+    const startTime = performance.now();
+    let shown = false;
+
+    globeGroup.visible = true;
+    globeGroup.rotation.y = -1.75;
+    cityGroup.visible = false;
+    camera.position.set(0, 0.15, 7.6);
+    camera.lookAt(0, 0, 0);
+
+    enterDashboardBtn.onclick = () => {
+      overlay.classList.add('hidden-hero');
+      dashboard.classList.add('active');
+      solveTraffic();
+    };
+
+    backToHeroBtn.onclick = () => {
+      dashboard.classList.remove('active');
+      overlay.classList.remove('hidden-hero');
+      overlay.classList.add('show');
+    };
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const t = (now - startTime) / 1000;
+      starDust.rotation.y += 0.0005;
+
+      if (t < 2.4) {
+        globeGroup.rotation.y += 0.007;
+        orbit1.rotation.y -= 0.0035;
+        orbit2.rotation.y += 0.0045;
+      } else if (t < 4.0) {
+        const p = (t - 2.4) / 1.6;
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        camera.position.z = 7.6 - ease * 5.2;
+      } else {
+        if (globeGroup.visible) {
+          globeGroup.visible = false;
+          cityGroup.visible = true;
+          camera.position.set(0, 15.5, 11.5);
+          camera.lookAt(0, 0, 0);
+        }
+        const d = (t - 4.0) * 0.1;
+        camera.position.x = Math.sin(d) * 2.8;
+        camera.position.z = 11.5 + Math.cos(d) * 1.2;
+        camera.lookAt(0, 0, 0);
+
+        if (t >= 4.4 && !shown) {
+          shown = true;
+          overlay.classList.add('show');
+        }
+      }
+
+      if (globeGroup.visible) {
+        for (const gp of globePulses) {
+          gp.t = (gp.t + gp.speed) % 1;
+          gp.mesh.position.copy(gp.curve.getPoint(gp.t));
+        }
+      }
+
+      if (cityGroup.visible) {
+        const posArr = trafficGeo.attributes.position.array;
+        for (let i = 0; i < trafficCount; i++) {
+          const td = trafficData[i];
+          td.t = (td.t + td.speed + 1) % 1;
+          const pt = td.curve.getPointAt(td.t);
+          posArr[i * 3] = pt.x;
+          posArr[i * 3 + 1] = pt.y;
+          posArr[i * 3 + 2] = pt.z;
+        }
+        trafficGeo.attributes.position.needsUpdate = true;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================
+    // 3. TELEMETRY GRAPH ENGINE (BAR CAPACITY + PARAMETRIC CURVE)
+    // =========================================================
+    const chartCanvas = document.getElementById('telemetryChart');
+    const chartCtx = chartCanvas.getContext('2d');
+    const chartCaption = document.getElementById('chartCaption');
+
+    let latestChartState = {
+      mode: 'valid', // 'valid' | 'param' | 'error'
+      values: [550, 250, 450, 150],
+      offsets: [400, 100, 300],
+      minT: 0,
+      tVal: 100
+    };
+
+    function renderTelemetryGraph() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = chartCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      chartCanvas.width = rect.width * dpr;
+      chartCanvas.height = rect.height * dpr;
+      chartCtx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 48, padR = 24, padT = 28, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      chartCtx.clearRect(0, 0, W, H);
+
+      // Mode B: Parametric Solution Space Line Graph (when x4 is offline)
+      if (latestChartState.mode === 'param') {
+        chartCaption.textContent = 'PARAMETRIC SOLUTION SPACE: CORRIDOR FLOWS AS A FUNCTION OF t (x₄)';
+        const { offsets, minT, tVal } = latestChartState;
+        const maxT = Math.max(minT + 400, tVal + 150, 500);
+        const maxY = Math.max(850, ...offsets.map(o => o + maxT) , maxT) * 1.08;
+
+        // Horizontal grid & Y labels
+        chartCtx.strokeStyle = 'rgba(251, 191, 36, 0.08)';
+        chartCtx.fillStyle = 'rgba(254, 243, 199, 0.5)';
+        chartCtx.font = '10px "JetBrains Mono", monospace';
+        chartCtx.textAlign = 'right';
+
+        for (let s = 0; s <= 4; s++) {
+          const val = Math.round((maxY / 4) * s);
+          const y = padT + plotH - (val / maxY) * plotH;
+          chartCtx.beginPath();
+          chartCtx.moveTo(padL, y);
+          chartCtx.lineTo(W - padR, y);
+          chartCtx.stroke();
+          chartCtx.fillText(val, padL - 8, y + 3);
+        }
+
+        // Congestion threshold line at 800 v/h
+        const capY = padT + plotH - (800 / maxY) * plotH;
+        chartCtx.save();
+        chartCtx.setLineDash([5, 5]);
+        chartCtx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
+        chartCtx.beginPath();
+        chartCtx.moveTo(padL, capY);
+        chartCtx.lineTo(W - padR, capY);
+        chartCtx.stroke();
+        chartCtx.fillStyle = '#fb7185';
+        chartCtx.textAlign = 'left';
+        chartCtx.fillText('CAP 800', padL + 6, capY - 5);
+        chartCtx.restore();
+
+        // Plot lines for x1(t), x2(t), x3(t), x4(t)
+        const series = [
+          { label: 'x₁(t)', off: offsets[0], color: '#fde047' },
+          { label: 'x₂(t)', off: offsets[1], color: '#38bdf8' },
+          { label: 'x₃(t)', off: offsets[2], color: '#34d399' },
+          { label: 'x₄=t',  off: 0,          color: '#c084fc' }
+        ];
+
+        const xAt = (t) => padL + ((t - minT) / (maxT - minT)) * plotW;
+        const yAt = (v) => padT + plotH - (v / maxY) * plotH;
+
+        series.forEach((ser) => {
+          const yStart = yAt(ser.off + minT);
+          const yEnd = yAt(ser.off + maxT);
+
+          chartCtx.save();
+          chartCtx.strokeStyle = ser.color;
+          chartCtx.lineWidth = 2.2;
+          chartCtx.shadowColor = ser.color;
+          chartCtx.shadowBlur = 8;
+          chartCtx.beginPath();
+          chartCtx.moveTo(xAt(minT), yStart);
+          chartCtx.lineTo(xAt(maxT), yEnd);
+          chartCtx.stroke();
+
+          // Live slider dot
+          const curY = yAt(ser.off + tVal);
+          const curX = xAt(tVal);
+          chartCtx.fillStyle = '#ffffff';
+          chartCtx.beginPath();
+          chartCtx.arc(curX, curY, 4, 0, Math.PI * 2);
+          chartCtx.fill();
+
+          chartCtx.fillStyle = ser.color;
+          chartCtx.textAlign = 'left';
+          chartCtx.fillText(ser.label, W - padR - 36, yEnd - 5);
+          chartCtx.restore();
+        });
+
+        // Vertical slider indicator line at current tVal
+        const curX = xAt(tVal);
+        chartCtx.save();
+        chartCtx.setLineDash([3, 3]);
+        chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        chartCtx.beginPath();
+        chartCtx.moveTo(curX, padT);
+        chartCtx.lineTo(curX, padT + plotH);
+        chartCtx.stroke();
+        chartCtx.fillStyle = '#38bdf8';
+        chartCtx.textAlign = 'center';
+        chartCtx.fillText(`t = ${tVal}`, curX, padT - 8);
+        chartCtx.restore();
+
+        // X-axis labels
+        chartCtx.fillStyle = 'rgba(254, 243, 199, 0.65)';
+        chartCtx.textAlign = 'center';
+        chartCtx.fillText(`min t = ${minT}`, padL + 24, H - 12);
+        chartCtx.fillText(`t = ${Math.round(maxT)}`, W - padR - 20, H - 12);
+        return;
+      }
+
+      // Mode A / Error: 4-Corridor Volume vs Capacity Bar Chart
+      chartCaption.textContent = 'CORRIDOR VOLUME (VEH/HR) VS. 800 V/H CONGESTION THRESHOLD';
+      const vals = latestChartState.values;
+      const maxVal = Math.max(950, ...vals.map(v => Math.abs(v) * 1.15));
+
+      // Grid lines
+      chartCtx.strokeStyle = 'rgba(251, 191, 36, 0.08)';
+      chartCtx.fillStyle = 'rgba(254, 243, 199, 0.5)';
+      chartCtx.font = '10px "JetBrains Mono", monospace';
+      chartCtx.textAlign = 'right';
+
+      for (let s = 0; s <= 4; s++) {
+        const v = Math.round((maxVal / 4) * s);
+        const y = padT + plotH - (v / maxVal) * plotH;
+        chartCtx.beginPath();
+        chartCtx.moveTo(padL, y);
+        chartCtx.lineTo(W - padR, y);
+        chartCtx.stroke();
+        chartCtx.fillText(v, padL - 8, y + 3);
+      }
+
+      // 800 v/h Congestion Threshold Line
+      const capY = padT + plotH - (800 / maxVal) * plotH;
+      chartCtx.save();
+      chartCtx.setLineDash([6, 5]);
+      chartCtx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+      chartCtx.lineWidth = 1.5;
+      chartCtx.beginPath();
+      chartCtx.moveTo(padL, capY);
+      chartCtx.lineTo(W - padR, capY);
+      chartCtx.stroke();
+      chartCtx.fillStyle = '#fb7185';
+      chartCtx.textAlign = 'right';
+      chartCtx.fillText('CONGESTION LIMIT (800)', W - padR, capY - 6);
+      chartCtx.restore();
+
+      const labels = ['x₁ (A→B)', 'x₂ (B→C)', 'x₃ (C→D)', 'x₄ (D→A)'];
+      const slotW = plotW / 4;
+      const barW = Math.min(54, slotW * 0.48);
+
+      vals.forEach((v, idx) => {
+        const centerX = padL + slotW * idx + slotW / 2;
+        const isErr = latestChartState.mode === 'error' || v < 0;
+        const safeV = isErr ? maxVal * 0.25 : Math.max(0, v);
+        const barH = (safeV / maxVal) * plotH;
+        const x = centerX - barW / 2;
+        const y = padT + plotH - barH;
+
+        const grad = chartCtx.createLinearGradient(0, y, 0, padT + plotH);
+        if (isErr || v > 800) {
+          grad.addColorStop(0, '#fb7185');
+          grad.addColorStop(1, 'rgba(225, 29, 72, 0.18)');
+        } else {
+          grad.addColorStop(0, '#fde047');
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0.16)');
+        }
+
+        chartCtx.save();
+        chartCtx.fillStyle = grad;
+        chartCtx.shadowColor = isErr || v > 800 ? '#fb7185' : '#fbbf24';
+        chartCtx.shadowBlur = 14;
+        chartCtx.beginPath();
+        chartCtx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+        chartCtx.fill();
+        chartCtx.restore();
+
+        // Top value label
+        chartCtx.fillStyle = isErr ? '#fb7185' : '#fffbeb';
+        chartCtx.font = 'bold 11px "JetBrains Mono", monospace';
+        chartCtx.textAlign = 'center';
+        chartCtx.fillText(latestChartState.mode === 'error' ? 'ERR' : `${v}`, centerX, y - 7);
+
+        // X-axis label
+        chartCtx.fillStyle = 'rgba(254, 243, 199, 0.75)';
+        chartCtx.font = '11px "JetBrains Mono", monospace';
+        chartCtx.fillText(labels[idx], centerX, H - 14);
+      });
+    }
+
+    // Center View Toggle (Topology <-> Analytics Graph)
+    const tabTopology = document.getElementById('tabTopology');
+    const tabGraph = document.getElementById('tabGraph');
+    const viewTopology = document.getElementById('viewTopology');
+    const viewGraph = document.getElementById('viewGraph');
+
+    tabTopology.onclick = () => {
+      tabTopology.classList.add('active');
+      tabGraph.classList.remove('active');
+      viewTopology.classList.add('active');
+      viewGraph.classList.remove('active');
+    };
+
+    tabGraph.onclick = () => {
+      tabGraph.classList.add('active');
+      tabTopology.classList.remove('active');
+      viewGraph.classList.add('active');
+      viewTopology.classList.remove('active');
+      renderTelemetryGraph();
+    };
+
+    // =========================================================
+    // 4. TELEMETRY DASHBOARD SOLVER & VISUALIZER
+    // =========================================================
+    const inAEl = document.getElementById('inA');
+    const outBEl = document.getElementById('outB');
+    const inCEl = document.getElementById('inC');
+    const outDEl = document.getElementById('outD');
+    const roadX4El = document.getElementById('roadX4');
+
+    const paramSliderBox = document.getElementById('paramSliderBox');
+    const paramSlider = document.getElementById('paramSlider');
+    const paramTVal = document.getElementById('paramTVal');
+
+    const statusBadge = document.getElementById('statusBadge');
+    const resultAlert = document.getElementById('resultAlert');
+    const equationLog = document.getElementById('equationLog');
+
+    const ROAD_CAPACITY = 800;
+
+    function updateSVGTopology(strokeColor, baseColor, markerUrl, animDuration) {
+      for (let i = 1; i <= 4; i++) {
+        const line = document.getElementById(`roadLine${i}`);
+        const base = document.getElementById(`roadBase${i}`);
+        line.setAttribute('stroke', strokeColor);
+        line.setAttribute('marker-end', markerUrl);
+        line.style.animationDuration = animDuration;
+        base.setAttribute('stroke', baseColor);
+      }
+    }
+
+    function updateProgressBar(barId, value, mode) {
+      const bar = document.getElementById(barId);
+      if (mode === 'error' || value < 0) {
+        bar.style.width = '100%';
+        bar.style.background = 'linear-gradient(90deg, #e11d48, #fb7185)';
+        return;
+      }
+      const pct = Math.min(100, Math.max(4, (value / ROAD_CAPACITY) * 100));
+      bar.style.width = `${pct}%`;
+      if (mode === 'param') {
+        bar.style.background = 'linear-gradient(90deg, #0284c7, #38bdf8)';
+      } else if (value > ROAD_CAPACITY) {
+        bar.style.background = 'linear-gradient(90deg, #d97706, #fb7185)';
+      } else {
+        bar.style.background = 'linear-gradient(90deg, #f59e0b, #fde047)';
+      }
+    }
+
+    function setActiveTab(tabId) {
+      document.querySelectorAll('.pill-tab').forEach(btn => btn.classList.remove('active'));
+      if (tabId) document.getElementById(tabId).classList.add('active');
+    }
+
+    function solveTraffic() {
+      const inA = parseFloat(inAEl.value) || 0;
+      const outB = parseFloat(outBEl.value) || 0;
+      const inC = parseFloat(inCEl.value) || 0;
+      const outD = parseFloat(outDEl.value) || 0;
+      const rawX4 = roadX4El.value.trim();
+
+      const totalIn = inA + inC;
+      const totalOut = outB + outD;
+      const delta = totalIn - totalOut;
+
+      document.getElementById('totalIn').textContent = `${totalIn} v/h`;
+      document.getElementById('totalOut').textContent = `${totalOut} v/h`;
+      const netEl = document.getElementById('netDelta');
+      if (Math.abs(delta) < 1e-6) {
+        netEl.textContent = '0 (BALANCED)';
+        netEl.style.color = '#34d399';
+      } else {
+        netEl.textContent = `${delta > 0 ? '+' + delta : delta} (IMBALANCED)`;
+        netEl.style.color = '#fb7185';
+      }
+
+      document.getElementById('svgInA').textContent = `IN: ${inA}`;
+      document.getElementById('svgOutB').textContent = `OUT: ${outB}`;
+      document.getElementById('svgInC').textContent = `IN: ${inC}`;
+      document.getElementById('svgOutD').textContent = `OUT: ${outD}`;
+
+      // 1. Inconsistent Network (No Solution)
+      if (Math.abs(delta) > 1e-6) {
+        paramSliderBox.classList.remove('visible');
+        statusBadge.className = 'status-chip chip-error';
+        statusBadge.textContent = '✕ NO SOLUTION';
+
+        resultAlert.style.background = 'rgba(251, 113, 133, 0.12)';
+        resultAlert.style.border = '1px solid rgba(251, 113, 133, 0.38)';
+        resultAlert.style.color = '#fecdd3';
+        resultAlert.innerHTML = `<strong>Gridlock Imbalance:</strong> Total inflow (${totalIn}) ≠ total outflow (${totalOut}). Conservation violated.`;
+
+        updateSVGTopology('#fb7185', 'rgba(251,113,133,0.2)', 'url(#arrowRed)', '0s');
+        ['tileX1', 'tileX2', 'tileX3', 'tileX4'].forEach(id => {
+          const el = document.getElementById(id);
+          el.textContent = 'CONFLICT';
+          el.style.color = '#fb7185';
+        });
+        ['barX1', 'barX2', 'barX3', 'barX4'].forEach(id => updateProgressBar(id, 0, 'error'));
+        ['svgX1', 'svgX2', 'svgX3', 'svgX4'].forEach((id, idx) => {
+          document.getElementById(id).textContent = `x${idx + 1} = ERR`;
+        });
+        equationLog.innerHTML = `<div style="color:#fb7185;">Σ Inflow (${totalIn}) ≠ Σ Outflow (${totalOut})<br/>System is mathematically inconsistent.</div>`;
+
+        latestChartState = { mode: 'error', values: [0, 0, 0, 0] };
+        if (viewGraph.classList.contains('active')) renderTelemetryGraph();
+        return;
+      }
+
+      // 2. Parametric Family (Infinite Solutions when x4 is offline)
+      if (rawX4 === '') {
+        const off1 = inA;
+        const off2 = inA - outB;
+        const off3 = inA - outB + inC;
+        const minT = Math.max(0, -off1, -off2, -off3);
+
+        paramSliderBox.classList.add('visible');
+        paramSlider.min = minT;
+        if (parseFloat(paramSlider.value) < minT) paramSlider.value = minT;
+        const tVal = parseFloat(paramSlider.value);
+        paramTVal.textContent = `t = ${tVal} v/h (min ${minT})`;
+
+        const x1 = off1 + tVal;
+        const x2 = off2 + tVal;
+        const x3 = off3 + tVal;
+
+        statusBadge.className = 'status-chip chip-param';
+        statusBadge.textContent = '∞ INFINITE SOLUTIONS';
+
+        resultAlert.style.background = 'rgba(56, 189, 248, 0.12)';
+        resultAlert.style.border = '1px solid rgba(56, 189, 248, 0.38)';
+        resultAlert.style.color = '#bae6fd';
+        resultAlert.innerHTML = `<strong>Sensor x₄ Offline:</strong> Network admits infinite valid states for <strong>t ≥ ${minT}</strong>. Slide <strong>t</strong> to simulate loop circulation.`;
+
+        updateSVGTopology('#38bdf8', 'rgba(56,189,248,0.2)', 'url(#arrowCyan)', '1s');
+
+        const vals = [x1, x2, x3, tVal];
+        const formulas = [`${off1}+t`, `${off2}+t`, `${off3}+t`, 't'];
+        vals.forEach((v, idx) => {
+          const tile = document.getElementById(`tileX${idx + 1}`);
+          tile.textContent = `${v} v/h (${formulas[idx]})`;
+          tile.style.color = '#38bdf8';
+          updateProgressBar(`barX${idx + 1}`, v, 'param');
+          document.getElementById(`svgX${idx + 1}`).textContent = `x${idx + 1} = ${v}`;
+        });
+
+        equationLog.innerHTML = `
+          <div style="color:#38bdf8;">Parametric Solution (t ≥ ${minT}):</div>
+          <div>x₁ = ${off1} + t = <strong>${x1}</strong></div>
+          <div>x₂ = ${off2} + t = <strong>${x2}</strong></div>
+          <div>x₃ = ${off3} + t = <strong>${x3}</strong> | x₄ = ${tVal} ✓</div>
+        `;
+
+        latestChartState = { mode: 'param', offsets: [off1, off2, off3], minT, tVal, values: vals };
+        if (viewGraph.classList.contains('active')) renderTelemetryGraph();
+        return;
+      }
+
+      // 3. Unique Solution (x4 provided)
+      paramSliderBox.classList.remove('visible');
+      const x4 = parseFloat(rawX4);
+      const x1 = inA + x4;
+      const x2 = x1 - outB;
+      const x3 = x2 + inC;
+
+      const hasNegative = x1 < 0 || x2 < 0 || x3 < 0 || x4 < 0;
+
+      if (hasNegative) {
+        statusBadge.className = 'status-chip chip-error';
+        statusBadge.textContent = '✕ REVERSE FLOW (< 0)';
+        resultAlert.style.background = 'rgba(251, 113, 133, 0.12)';
+        resultAlert.style.border = '1px solid rgba(251, 113, 133, 0.38)';
+        resultAlert.style.color = '#fecdd3';
+        resultAlert.innerHTML = `<strong>Physical Violation:</strong> Sensor x₄ = ${x4} forces a one-way corridor below 0 vehicles/hr.`;
+        updateSVGTopology('#fb7185', 'rgba(251,113,133,0.2)', 'url(#arrowRed)', '0s');
+      } else {
+        statusBadge.className = 'status-chip chip-valid';
+        statusBadge.textContent = '● UNIQUE SOLUTION';
+        resultAlert.style.background = 'rgba(52, 211, 153, 0.12)';
+        resultAlert.style.border = '1px solid rgba(52, 211, 153, 0.35)';
+        resultAlert.style.color = '#a7f3d0';
+        resultAlert.innerHTML = `<strong>Verified Grid:</strong> Unique non-negative flow conserved at all 4 junctions.`;
+        updateSVGTopology('#fbbf24', 'rgba(251,191,36,0.22)', 'url(#arrowGold)', '1.1s');
+      }
+
+      [x1, x2, x3, x4].forEach((v, idx) => {
+        const tile = document.getElementById(`tileX${idx + 1}`);
+        tile.textContent = `${v} v/h`;
+        tile.style.color = v < 0 ? '#fb7185' : '#fbbf24';
+        updateProgressBar(`barX${idx + 1}`, v, v < 0 ? 'error' : 'valid');
+        document.getElementById(`svgX${idx + 1}`).textContent = `x${idx + 1} = ${v}`;
+      });
+
+      equationLog.innerHTML = `
+        <div>[A] ${inA} + ${x4} = ${x1} ${inA + x4 === x1 && x1 >= 0 ? '✓' : '✕'}</div>
+        <div>[B] ${x1} = ${outB} + ${x2} ${x1 === outB + x2 && x2 >= 0 ? '✓' : '✕'}</div>
+        <div>[C] ${x2} + ${inC} = ${x3} ${x2 + inC === x3 && x3 >= 0 ? '✓' : '✕'}</div>
+        <div>[D] ${x3} = ${outD} + ${x4} ${x3 === outD + x4 && x4 >= 0 ? '✓' : '✕'}</div>
+      `;
+
+      latestChartState = { mode: hasNegative ? 'error' : 'valid', values: [x1, x2, x3, x4] };
+      if (viewGraph.classList.contains('active')) renderTelemetryGraph();
+    }
+
+    document.getElementById('solveBtn').onclick = () => {
+      setActiveTab(null);
+      solveTraffic();
+    };
+    paramSlider.oninput = solveTraffic;
+
+    [inAEl, outBEl, inCEl, outDEl, roadX4El].forEach(inp => {
+      inp.addEventListener('input', () => {
+        setActiveTab(null);
+        solveTraffic();
+      });
+    });
+
+    document.getElementById('presetBalanced').onclick = () => {
+      setActiveTab('presetBalanced');
+      inAEl.value = 400; outBEl.value = 300; inCEl.value = 200; outDEl.value = 300; roadX4El.value = 150;
+      solveTraffic();
+    };
+    document.getElementById('presetInfinite').onclick = () => {
+      setActiveTab('presetInfinite');
+      inAEl.value = 400; outBEl.value = 300; inCEl.value = 200; outDEl.value = 300; roadX4El.value = '';
+      solveTraffic();
+      // Auto-switch to Analytics Graph so the parametric curves shine immediately
+      tabGraph.click();
+    };
+    document.getElementById('presetConflict').onclick = () => {
+      setActiveTab('presetConflict');
+      inAEl.value = 500; outBEl.value = 200; inCEl.value = 150; outDEl.value = 300; roadX4El.value = 100;
+      solveTraffic();
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (viewGraph.classList.contains('active')) renderTelemetryGraph();
+    });
+
+    solveTraffic();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
