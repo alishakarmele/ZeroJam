@@ -18,8 +18,8 @@
       --cyan-400: #38bdf8;
       --emerald-400: #34d399;
       --rose-400: #fb7185;
-      --panel-bg: rgba(9, 8, 6, 0.74);
-      --panel-border: rgba(251, 191, 36, 0.22);
+      --panel-bg: rgba(9, 8, 6, 0.76);
+      --panel-border: rgba(251, 191, 36, 0.24);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -47,9 +47,29 @@
       background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.75) 100%);
     }
 
-    /* =========================================================
-       1. CINEMATIC HERO OVERLAY
-       ========================================================= */
+    #skipHint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: rgba(254, 243, 199, 0.75);
+      background: rgba(12, 10, 8, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease;
+    }
+    #skipHint.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     #overlay {
       position: fixed;
       inset: 0;
@@ -64,6 +84,7 @@
       transform: translateY(24px) scale(0.97);
       transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
       background: radial-gradient(circle, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.1) 75%);
+      padding: 20px;
     }
     #overlay.show {
       opacity: 1;
@@ -102,11 +123,13 @@
     }
 
     .hero-sub {
-      color: rgba(254, 243, 199, 0.85);
+      color: rgba(254, 243, 199, 0.88);
       font-size: 1.05rem;
+      max-width: 580px;
       margin-top: 14px;
       margin-bottom: 30px;
-      letter-spacing: 0.05em;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
     }
 
     #enterDashboardBtn {
@@ -115,11 +138,11 @@
       background: linear-gradient(135deg, #fde047, #f59e0b);
       color: #090600;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       border: none;
-      padding: 15px 36px;
+      padding: 15px 38px;
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 0 30px rgba(245, 158, 11, 0.55);
@@ -130,24 +153,21 @@
       box-shadow: 0 0 46px rgba(251, 191, 36, 0.88);
     }
 
-    /* =========================================================
-       2. COMMAND HUD DASHBOARD
-       ========================================================= */
     #dashboard {
       position: fixed;
       inset: 0;
       z-index: 15;
       display: flex;
       flex-direction: column;
-      padding: 16px 24px 20px;
+      padding: 14px 22px 18px;
       gap: 14px;
-      background: rgba(3, 3, 4, 0.56);
+      background: rgba(3, 3, 4, 0.58);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px);
-      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
       overflow-y: auto;
     }
     #dashboard.active {
@@ -156,14 +176,13 @@
       transform: translateY(0);
     }
 
-    /* Top HUD Bar */
     .hud-topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 11px 20px;
+      gap: 12px;
+      padding: 10px 18px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 16px;
@@ -173,7 +192,7 @@
     .hud-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .live-beacon {
@@ -192,7 +211,7 @@
     .hud-brand-title {
       font-family: "Space Grotesk", sans-serif;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       letter-spacing: 0.14em;
       background: linear-gradient(135deg, #fffbeb, #fbbf24);
       -webkit-background-clip: text;
@@ -200,57 +219,58 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .hud-divider {
-      width: 1px;
-      height: 20px;
-      background: rgba(251, 191, 36, 0.25);
-    }
-
-    .hud-subtitle {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      color: rgba(254, 243, 199, 0.65);
-      letter-spacing: 0.1em;
-    }
-
-    /* Segmented Scenario Switcher */
     .scenario-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.5);
-      padding: 5px;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.52);
+      padding: 4px;
       border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+    }
+
+    .scenario-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      color: rgba(254, 243, 199, 0.55);
+      padding: 0 8px 0 12px;
+      letter-spacing: 0.06em;
     }
 
     .pill-tab {
       font-family: "Inter", sans-serif;
       font-size: 0.76rem;
       font-weight: 600;
-      padding: 7px 15px;
+      padding: 6px 14px;
       border-radius: 999px;
       border: none;
       background: transparent;
-      color: rgba(254, 243, 199, 0.72);
+      color: rgba(254, 243, 199, 0.75);
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .pill-tab:hover {
       color: #ffffff;
-      background: rgba(251, 191, 36, 0.12);
+      background: rgba(251, 191, 36, 0.14);
     }
     .pill-tab.active {
       background: linear-gradient(135deg, #fde047, #f59e0b);
       color: #090600;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
     }
 
-    .map-back-btn {
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-icon-btn {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      padding: 8px 16px;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      padding: 7px 14px;
       border-radius: 999px;
       background: rgba(251, 191, 36, 0.1);
       border: 1px solid rgba(251, 191, 36, 0.35);
@@ -258,24 +278,26 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .map-back-btn:hover {
+    .hud-icon-btn:hover {
       background: rgba(251, 191, 36, 0.24);
       color: #ffffff;
     }
+    .hud-icon-btn.accent-btn {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--gold-400);
+      font-weight: 700;
+    }
 
-    /* Main 3-Column Bento Grid */
     .hud-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 300px 1fr 325px;
-      gap: 16px;
+      grid-template-columns: 315px 1fr 330px;
+      gap: 14px;
       min-height: 0;
     }
 
     @media (max-width: 1120px) {
-      .hud-grid {
-        grid-template-columns: 1fr;
-      }
+      .hud-grid { grid-template-columns: 1fr; }
     }
 
     .glass-panel {
@@ -303,12 +325,11 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--gold-400);
     }
 
-    /* Center View Switcher (Topology vs Graph) */
     .view-switch {
       display: inline-flex;
       background: rgba(0, 0, 0, 0.65);
@@ -322,7 +343,7 @@
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.06em;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       border: none;
       background: transparent;
@@ -336,23 +357,23 @@
       box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
     }
 
-    /* Left Panel: Sleek Sensor Controls */
     .sensor-group {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .sensor-field {
-      background: rgba(18, 16, 12, 0.85);
+      background: rgba(18, 16, 12, 0.88);
       border: 1px solid rgba(251, 191, 36, 0.18);
       border-radius: 12px;
       padding: 9px 12px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
-    .sensor-field:focus-within {
+    .sensor-field:focus-within,
+    .sensor-field.highlight-pulse {
       border-color: var(--gold-400);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
     }
 
     .sensor-top {
@@ -363,21 +384,20 @@
     }
 
     .sensor-name {
-      font-size: 0.75rem;
-      color: rgba(255, 251, 235, 0.82);
+      font-size: 0.77rem;
+      color: rgba(255, 251, 235, 0.9);
       font-weight: 500;
     }
 
     .sensor-tag {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       padding: 2px 7px;
       border-radius: 5px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
     .tag-in { background: rgba(52, 211, 153, 0.15); color: var(--emerald-400); }
     .tag-out { background: rgba(251, 113, 133, 0.15); color: var(--rose-400); }
-    .tag-loop { background: rgba(251, 191, 36, 0.15); color: var(--gold-300); }
 
     .sensor-input-row {
       display: flex;
@@ -395,21 +415,36 @@
       font-weight: 700;
       color: #ffffff;
     }
-    .sensor-input::placeholder {
-      font-size: 0.76rem;
-      font-weight: 400;
-      color: rgba(254, 243, 199, 0.38);
+    .sensor-input:disabled {
+      color: var(--cyan-400);
+      opacity: 0.85;
+      font-size: 0.84rem;
     }
 
     .sensor-unit {
       font-family: "JetBrains Mono", monospace;
       font-size: 0.7rem;
       color: rgba(254, 243, 199, 0.45);
+      white-space: nowrap;
     }
 
-    /* Parametric Slider Card */
+    .offline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      color: var(--cyan-400);
+      cursor: pointer;
+      user-select: none;
+    }
+    .offline-toggle input {
+      accent-color: var(--cyan-400);
+      cursor: pointer;
+    }
+
     .param-card {
-      margin-top: 10px;
+      margin-top: 9px;
       padding: 10px 13px;
       border-radius: 12px;
       background: rgba(56, 189, 248, 0.09);
@@ -424,6 +459,11 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 0.7rem;
       color: var(--cyan-400);
+      margin-bottom: 5px;
+    }
+    .param-help {
+      font-size: 0.7rem;
+      color: rgba(186, 230, 253, 0.78);
       margin-bottom: 6px;
     }
 
@@ -433,29 +473,27 @@
       cursor: pointer;
     }
 
-    .compute-btn {
+    .reset-btn {
       margin-top: auto;
       width: 100%;
-      padding: 12px;
+      padding: 10px;
       border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #090600;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+      color: var(--gold-300);
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
-      font-size: 0.86rem;
-      letter-spacing: 0.1em;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: all 0.2s ease;
     }
-    .compute-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(251, 191, 36, 0.55);
+    .reset-btn:hover {
+      background: rgba(251, 191, 36, 0.2);
+      color: #ffffff;
     }
 
-    /* Center Panel: Interactive Stage */
     .center-stage {
       position: relative;
       justify-content: space-between;
@@ -492,7 +530,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 290px;
+      min-height: 295px;
       position: relative;
     }
 
@@ -504,17 +542,27 @@
       justify-content: center;
       flex-direction: column;
     }
-    .stage-view.active {
-      display: flex;
+    .stage-view.active { display: flex; }
+
+    .interactive-hint {
+      font-size: 0.72rem;
+      color: rgba(254, 243, 199, 0.55);
+      margin-bottom: 4px;
     }
 
-    /* Analytics Graph Canvas */
+    .svg-clickable {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .svg-clickable:hover { opacity: 0.85; }
+
     #telemetryChart {
       width: 100%;
-      height: 295px;
+      height: 290px;
       border-radius: 12px;
       background: rgba(5, 4, 3, 0.55);
       border: 1px solid rgba(251, 191, 36, 0.14);
+      cursor: crosshair;
     }
 
     .chart-caption {
@@ -525,7 +573,6 @@
       text-align: center;
     }
 
-    /* Animated dashed traffic flow inside SVG */
     .flow-stream {
       stroke-dasharray: 8 10;
       animation: dashFlow 1.2s linear infinite;
@@ -546,24 +593,23 @@
       background: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(251, 191, 36, 0.14);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       text-align: center;
     }
     .kpi-title {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: rgba(254, 243, 199, 0.58);
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
     .kpi-val {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--gold-300);
       margin-top: 2px;
     }
 
-    /* Right Panel: Road Utilization Bars & Conservation Proof */
     .road-cards {
       display: flex;
       flex-direction: column;
@@ -571,7 +617,7 @@
     }
 
     .road-card {
-      background: rgba(18, 16, 12, 0.82);
+      background: rgba(18, 16, 12, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.16);
       border-radius: 12px;
       padding: 9px 12px;
@@ -615,24 +661,191 @@
       transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
     }
 
+    .diagnosis-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .autofix-btn {
+      margin-top: 8px;
+      display: inline-block;
+      background: #fb7185;
+      color: #090600;
+      font-weight: 700;
+      font-size: 0.72rem;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .autofix-btn:hover { background: #fda4af; }
+
     .proof-box {
-      margin-top: 12px;
+      margin-top: 10px;
       background: rgba(0, 0, 0, 0.62);
       border: 1px solid rgba(251, 191, 36, 0.18);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 10px 13px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       line-height: 1.6;
       color: rgba(254, 243, 199, 0.85);
     }
 
-    .diagnosis-banner {
+    /* =========================================================
+       INTERACTIVE PROJECT GUIDE & ARCHITECTURE EXPLORER MODAL
+       ========================================================= */
+    #guideModal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+    }
+    #guideModal.open { display: flex; }
+
+    .guide-card {
+      max-width: 760px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: #0c0a08;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+    }
+
+    .guide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .guide-tab-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: rgba(251, 191, 36, 0.06);
+      color: rgba(254, 243, 199, 0.75);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .guide-tab-btn:hover {
+      background: rgba(251, 191, 36, 0.18);
+      color: #ffffff;
+    }
+    .guide-tab-btn.active {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #090600;
+      border-color: transparent;
+    }
+
+    .guide-body {
+      overflow-y: auto;
+      padding-right: 6px;
+      flex: 1;
+    }
+
+    .guide-pane { display: none; }
+    .guide-pane.active { display: block; }
+
+    .guide-block {
+      background: rgba(20, 17, 12, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 12px;
+    }
+    .guide-block h4 {
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--gold-300);
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .guide-block p, .guide-block li {
+      font-size: 0.84rem;
+      color: rgba(255, 251, 235, 0.84);
+      line-height: 1.55;
+    }
+    .guide-block ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+    .guide-block li { margin-bottom: 5px; }
+
+    .formula-strip {
       margin-top: 10px;
-      padding: 9px 12px;
+      padding: 10px 14px;
       border-radius: 10px;
-      font-size: 0.76rem;
-      line-height: 1.4;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--gold-300);
+      line-height: 1.7;
+    }
+
+    /* Collapsible Viva / Interview Q&A */
+    details.qa-item {
+      background: rgba(20, 17, 12, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    details.qa-item[open] {
+      border-color: var(--gold-400);
+    }
+    details.qa-item summary {
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: #fffbeb;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.qa-item summary::after {
+      content: "+";
+      font-family: "JetBrains Mono", monospace;
+      color: var(--gold-400);
+      font-size: 1.1rem;
+    }
+    details.qa-item[open] summary::after {
+      content: "−";
+    }
+    details.qa-item p {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(251, 191, 36, 0.12);
+      font-size: 0.82rem;
+      color: rgba(254, 243, 199, 0.84);
+      line-height: 1.55;
     }
   </style>
 </head>
@@ -640,129 +853,129 @@
 
   <div class="vignette"></div>
 
-  <!-- 1. CINEMATIC HERO OVERLAY -->
+  <button id="skipHint">CLICK ANYWHERE OR PRESS SPACE TO SKIP INTRO</button>
+
   <div id="overlay">
     <span class="tag">LIVE URBAN MOBILITY NETWORK</span>
     <h1>ZERO JAM</h1>
-    <p class="hero-sub">Real-Time City Traffic Flow & Junction Conservation Engine</p>
+    <p class="hero-sub">Balance city intersections, detect broken road sensors, and prevent congestion in real time.</p>
     <button id="enterDashboardBtn">Enter Dashboard →</button>
   </div>
 
-  <!-- 2. SLEEK TELEMETRY COMMAND DASHBOARD -->
   <section id="dashboard">
-    <!-- Top HUD Header -->
     <header class="hud-topbar">
       <div class="hud-brand">
         <span class="live-beacon"></span>
         <span class="hud-brand-title">ZERO JAM</span>
-        <span class="hud-divider"></span>
-        <span class="hud-subtitle">FLOW CONSERVATION TELEMETRY</span>
       </div>
 
-      <!-- Segmented Scenario Presets -->
       <div class="scenario-pills">
-        <button class="pill-tab active" id="presetBalanced">Balanced Grid</button>
-        <button class="pill-tab" id="presetInfinite">Broken Sensor (∞)</button>
-        <button class="pill-tab" id="presetConflict">Gridlock Conflict</button>
+        <span class="scenario-label">TRY A SCENARIO:</span>
+        <button class="pill-tab active" id="presetBalanced">Balanced Rush Hour</button>
+        <button class="pill-tab" id="presetInfinite">Offline Sensor</button>
+        <button class="pill-tab" id="presetConflict">Traffic Conflict</button>
       </div>
 
-      <button id="backToHeroBtn" class="map-back-btn">← SATELLITE MAP</button>
+      <div class="top-actions">
+        <button id="openGuideBtn" class="hud-icon-btn accent-btn">📖 PROJECT GUIDE & MATH</button>
+        <button id="backToHeroBtn" class="hud-icon-btn">← MAP VIEW</button>
+      </div>
     </header>
 
-    <!-- Main 3-Column Bento Grid -->
     <div class="hud-grid">
-      <!-- LEFT PANEL: Sensor Inputs -->
       <aside class="glass-panel">
         <div class="panel-header">
-          <span class="panel-label">01 // Sensor Telemetry</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: rgba(254,243,199,0.5);">VEH / HR</span>
+          <span class="panel-label">01 // Road Sensors</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: rgba(254,243,199,0.5);">CARS / HR</span>
         </div>
 
         <div class="sensor-group">
-          <div class="sensor-field">
+          <div class="sensor-field" id="boxInA">
             <div class="sensor-top">
-              <span class="sensor-name">Junction A Entry</span>
-              <span class="sensor-tag tag-in">INFLOW</span>
+              <span class="sensor-name">Cars Entering at A</span>
+              <span class="sensor-tag tag-in">ENTRY</span>
             </div>
             <div class="sensor-input-row">
-              <input type="number" id="inA" class="sensor-input" value="400" />
-              <span class="sensor-unit">v/h</span>
+              <input type="number" id="inA" class="sensor-input" value="400" min="0" />
+              <span class="sensor-unit">cars/hr</span>
             </div>
           </div>
 
-          <div class="sensor-field">
+          <div class="sensor-field" id="boxOutB">
             <div class="sensor-top">
-              <span class="sensor-name">Junction B Exit</span>
-              <span class="sensor-tag tag-out">OUTFLOW</span>
+              <span class="sensor-name">Cars Leaving at B</span>
+              <span class="sensor-tag tag-out">EXIT</span>
             </div>
             <div class="sensor-input-row">
-              <input type="number" id="outB" class="sensor-input" value="300" />
-              <span class="sensor-unit">v/h</span>
+              <input type="number" id="outB" class="sensor-input" value="300" min="0" />
+              <span class="sensor-unit">cars/hr</span>
             </div>
           </div>
 
-          <div class="sensor-field">
+          <div class="sensor-field" id="boxInC">
             <div class="sensor-top">
-              <span class="sensor-name">Junction C Entry</span>
-              <span class="sensor-tag tag-in">INFLOW</span>
+              <span class="sensor-name">Cars Entering at C</span>
+              <span class="sensor-tag tag-in">ENTRY</span>
             </div>
             <div class="sensor-input-row">
-              <input type="number" id="inC" class="sensor-input" value="200" />
-              <span class="sensor-unit">v/h</span>
+              <input type="number" id="inC" class="sensor-input" value="200" min="0" />
+              <span class="sensor-unit">cars/hr</span>
             </div>
           </div>
 
-          <div class="sensor-field">
+          <div class="sensor-field" id="boxOutD">
             <div class="sensor-top">
-              <span class="sensor-name">Junction D Exit</span>
-              <span class="sensor-tag tag-out">OUTFLOW</span>
+              <span class="sensor-name">Cars Leaving at D</span>
+              <span class="sensor-tag tag-out">EXIT</span>
             </div>
             <div class="sensor-input-row">
-              <input type="number" id="outD" class="sensor-input" value="300" />
-              <span class="sensor-unit">v/h</span>
+              <input type="number" id="outD" class="sensor-input" value="300" min="0" />
+              <span class="sensor-unit">cars/hr</span>
             </div>
           </div>
 
-          <div class="sensor-field">
+          <div class="sensor-field" id="boxX4">
             <div class="sensor-top">
-              <span class="sensor-name">Loop D → A Sensor (x₄)</span>
-              <span class="sensor-tag tag-loop">INTERNAL</span>
+              <span class="sensor-name">Road D → A Sensor (x₄)</span>
+              <label class="offline-toggle" title="Simulate a broken loop sensor">
+                <input type="checkbox" id="offlineCheck" />
+                Offline
+              </label>
             </div>
             <div class="sensor-input-row">
-              <input type="number" id="roadX4" class="sensor-input" value="150" placeholder="Blank = Offline Sensor" />
-              <span class="sensor-unit">v/h</span>
+              <input type="number" id="roadX4" class="sensor-input" value="150" />
+              <span class="sensor-unit" id="x4UnitLabel">cars/hr</span>
             </div>
           </div>
         </div>
 
-        <!-- Free Variable Slider (Parametric Mode) -->
         <div id="paramSliderBox" class="param-card">
           <div class="param-header">
-            <span>FREE PARAMETER (t)</span>
-            <span id="paramTVal">t = 100 v/h</span>
+            <span>LOOP CIRCULATION (t)</span>
+            <span id="paramTVal">100 cars/hr</span>
           </div>
+          <div class="param-help">Drag slider to test how internal loop traffic shifts when sensor x₄ is offline:</div>
           <input type="range" id="paramSlider" class="hud-slider" min="0" max="600" value="100" />
         </div>
 
-        <button id="solveBtn" class="compute-btn" style="margin-top: 12px;">
-          ⚡ Solve Network Flow
+        <button id="resetDefaultBtn" class="reset-btn" style="margin-top: 12px;">
+          ↻ Reset Default Values
         </button>
       </aside>
 
-      <!-- CENTER PANEL: Topology Blueprint & Telemetry Graph Switcher -->
       <main class="glass-panel center-stage">
         <div class="panel-header">
           <div class="view-switch">
-            <button class="view-btn active" id="tabTopology">TOPOLOGY</button>
-            <button class="view-btn" id="tabGraph">ANALYTICS GRAPH</button>
+            <button class="view-btn active" id="tabTopology">JUNCTION MAP</button>
+            <button class="view-btn" id="tabGraph">TRAFFIC GRAPH</button>
           </div>
-          <span id="statusBadge" class="status-chip chip-valid">● UNIQUE SOLUTION</span>
+          <span id="statusBadge" class="status-chip chip-valid">● BALANCED NETWORK</span>
         </div>
 
         <div class="stage-container">
-          <!-- VIEW A: Animated Junction Topology -->
           <div class="stage-view active" id="viewTopology">
-            <svg viewBox="0 0 500 340" style="width: 100%; max-height: 325px;">
+            <div class="interactive-hint">Tip: Click any junction or road label below to edit its sensor</div>
+            <svg viewBox="0 0 500 330" style="width: 100%; max-height: 315px;">
               <defs>
                 <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -789,105 +1002,112 @@
               </defs>
 
               <g stroke="rgba(251, 191, 36, 0.06)" stroke-width="1">
-                <line x1="145" y1="20" x2="145" y2="320" />
-                <line x1="355" y1="20" x2="355" y2="320" />
-                <line x1="30" y1="85" x2="470" y2="85" />
-                <line x1="30" y1="255" x2="470" y2="255" />
+                <line x1="145" y1="20" x2="145" y2="310" />
+                <line x1="355" y1="20" x2="355" y2="310" />
+                <line x1="30" y1="82" x2="470" y2="82" />
+                <line x1="30" y1="248" x2="470" y2="248" />
               </g>
 
-              <line x1="25" y1="85" x2="112" y2="85" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
-              <text id="svgInA" x="24" y="72" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 400</text>
-
-              <line x1="388" y1="85" x2="475" y2="85" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
-              <text id="svgOutB" x="405" y="72" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
-
-              <line x1="475" y1="255" x2="388" y2="255" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
-              <text id="svgInC" x="408" y="242" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 200</text>
-
-              <line x1="112" y1="255" x2="25" y2="255" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
-              <text id="svgOutD" x="24" y="242" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
-
-              <line id="roadBase1" x1="175" y1="85" x2="325" y2="85" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
-              <line id="roadLine1" x1="175" y1="85" x2="322" y2="85" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
-              <rect x="200" y="52" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
-              <text id="svgX1" x="250" y="68" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₁ = 550</text>
-
-              <line id="roadBase2" x1="355" y1="115" x2="355" y2="225" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
-              <line id="roadLine2" x1="355" y1="115" x2="355" y2="222" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
-              <rect x="372" y="158" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
-              <text id="svgX2" x="422" y="174" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₂ = 250</text>
-
-              <line id="roadBase3" x1="325" y1="255" x2="175" y2="255" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
-              <line id="roadLine3" x1="325" y1="255" x2="178" y2="255" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
-              <rect x="200" y="266" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
-              <text id="svgX3" x="250" y="282" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₃ = 450</text>
-
-              <line id="roadBase4" x1="145" y1="225" x2="145" y2="115" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
-              <line id="roadLine4" x1="145" y1="225" x2="145" y2="118" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
-              <rect x="28" y="158" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
-              <text id="svgX4" x="78" y="174" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₄ = 150</text>
-
-              <g>
-                <circle cx="145" cy="85" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
-                <circle cx="145" cy="85" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
-                <text x="145" y="90" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">A</text>
+              <g class="svg-clickable" onclick="focusInput('inA', 'boxInA')">
+                <line x1="25" y1="82" x2="112" y2="82" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
+                <text id="svgInA" x="24" y="69" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 400</text>
               </g>
-              <g>
-                <circle cx="355" cy="85" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
-                <circle cx="355" cy="85" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
-                <text x="355" y="90" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">B</text>
+
+              <g class="svg-clickable" onclick="focusInput('outB', 'boxOutB')">
+                <line x1="388" y1="82" x2="475" y2="82" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
+                <text id="svgOutB" x="405" y="69" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
               </g>
-              <g>
-                <circle cx="355" cy="255" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
-                <circle cx="355" cy="255" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
-                <text x="355" y="260" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">C</text>
+
+              <g class="svg-clickable" onclick="focusInput('inC', 'boxInC')">
+                <line x1="475" y1="248" x2="388" y2="248" stroke="#34d399" stroke-width="2" class="flow-stream" marker-end="url(#arrowGreen)" />
+                <text id="svgInC" x="408" y="235" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">IN: 200</text>
               </g>
-              <g>
-                <circle cx="145" cy="255" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
-                <circle cx="145" cy="255" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
-                <text x="145" y="260" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">D</text>
+
+              <g class="svg-clickable" onclick="focusInput('outD', 'boxOutD')">
+                <line x1="112" y1="248" x2="25" y2="248" stroke="#fb7185" stroke-width="2" class="flow-stream" marker-end="url(#arrowPink)" />
+                <text id="svgOutD" x="24" y="235" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">OUT: 300</text>
+              </g>
+
+              <line id="roadBase1" x1="175" y1="82" x2="325" y2="82" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine1" x1="175" y1="82" x2="322" y2="82" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="200" y="49" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX1" x="250" y="65" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₁ = 550</text>
+
+              <line id="roadBase2" x1="355" y1="112" x2="355" y2="218" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine2" x1="355" y1="112" x2="355" y2="215" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="372" y="153" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX2" x="422" y="169" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₂ = 250</text>
+
+              <line id="roadBase3" x1="325" y1="248" x2="175" y2="248" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+              <line id="roadLine3" x1="325" y1="248" x2="178" y2="248" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+              <rect x="200" y="259" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+              <text id="svgX3" x="250" y="275" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₃ = 450</text>
+
+              <g class="svg-clickable" onclick="focusInput('roadX4', 'boxX4')">
+                <line id="roadBase4" x1="145" y1="218" x2="145" y2="112" stroke="rgba(251,191,36,0.22)" stroke-width="6" stroke-linecap="round" />
+                <line id="roadLine4" x1="145" y1="218" x2="145" y2="115" stroke="#fbbf24" stroke-width="2.5" class="flow-stream" filter="url(#glowGold)" marker-end="url(#arrowGold)" />
+                <rect x="28" y="153" width="100" height="24" rx="12" fill="#0d0b08" stroke="#fbbf24" stroke-width="1.2" />
+                <text id="svgX4" x="78" y="169" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">x₄ = 150</text>
+              </g>
+
+              <g class="svg-clickable" onclick="focusInput('inA', 'boxInA')">
+                <circle cx="145" cy="82" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="145" cy="82" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="145" y="87" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">A</text>
+              </g>
+              <g class="svg-clickable" onclick="focusInput('outB', 'boxOutB')">
+                <circle cx="355" cy="82" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="355" cy="82" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="355" y="87" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">B</text>
+              </g>
+              <g class="svg-clickable" onclick="focusInput('inC', 'boxInC')">
+                <circle cx="355" cy="248" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="355" cy="248" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="355" y="253" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">C</text>
+              </g>
+              <g class="svg-clickable" onclick="focusInput('outD', 'boxOutD')">
+                <circle cx="145" cy="248" r="30" fill="none" stroke="rgba(251,191,36,0.25)" stroke-dasharray="3 3" />
+                <circle cx="145" cy="248" r="22" fill="#090806" stroke="#fbbf24" stroke-width="2.5" filter="url(#glowGold)" />
+                <text x="145" y="253" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">D</text>
               </g>
             </svg>
           </div>
 
-          <!-- VIEW B: Real-Time Telemetry Graph -->
           <div class="stage-view" id="viewGraph">
             <canvas id="telemetryChart"></canvas>
             <div class="chart-caption" id="chartCaption">
-              CORRIDOR VOLUME (VEH/HR) VS. 800 V/H CONGESTION THRESHOLD
+              HOVER OVER BARS FOR DETAILS • DASHED LINE = 800 CARS/HR CONGESTION LIMIT
             </div>
           </div>
         </div>
 
-        <!-- Bottom KPI Summary Strip -->
         <div class="kpi-strip">
           <div class="kpi-box">
-            <div class="kpi-title">Total Inflow</div>
-            <div id="totalIn" class="kpi-val">600 v/h</div>
+            <div class="kpi-title">Total Entering</div>
+            <div id="totalIn" class="kpi-val">600 cars/hr</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-title">Total Outflow</div>
-            <div id="totalOut" class="kpi-val">600 v/h</div>
+            <div class="kpi-title">Total Leaving</div>
+            <div id="totalOut" class="kpi-val">600 cars/hr</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-title">Net Balance</div>
-            <div id="netDelta" class="kpi-val" style="color: #34d399;">0 (BALANCED)</div>
+            <div class="kpi-title">Network Status</div>
+            <div id="netDelta" class="kpi-val" style="color: #34d399;">BALANCED</div>
           </div>
         </div>
       </main>
 
-      <!-- RIGHT PANEL: Segment Load & Mathematical Proof -->
       <aside class="glass-panel">
         <div class="panel-header">
-          <span class="panel-label">03 // Corridor Load & Proof</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: rgba(254,243,199,0.5);">CAP: 800</span>
+          <span class="panel-label">03 // Road Load & Diagnosis</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: rgba(254,243,199,0.5);">MAX 800</span>
         </div>
 
         <div class="road-cards">
           <div class="road-card">
             <div class="road-card-top">
-              <span class="road-title">Corridor A → B (x₁)</span>
-              <span id="tileX1" class="road-flow">550 v/h</span>
+              <span class="road-title">Road A → B (x₁)</span>
+              <span id="tileX1" class="road-flow">550 cars/hr</span>
             </div>
             <div class="progress-track">
               <div id="barX1" class="progress-fill" style="width: 68%;"></div>
@@ -896,8 +1116,8 @@
 
           <div class="road-card">
             <div class="road-card-top">
-              <span class="road-title">Corridor B → C (x₂)</span>
-              <span id="tileX2" class="road-flow">250 v/h</span>
+              <span class="road-title">Road B → C (x₂)</span>
+              <span id="tileX2" class="road-flow">250 cars/hr</span>
             </div>
             <div class="progress-track">
               <div id="barX2" class="progress-fill" style="width: 31%;"></div>
@@ -906,8 +1126,8 @@
 
           <div class="road-card">
             <div class="road-card-top">
-              <span class="road-title">Corridor C → D (x₃)</span>
-              <span id="tileX3" class="road-flow">450 v/h</span>
+              <span class="road-title">Road C → D (x₃)</span>
+              <span id="tileX3" class="road-flow">450 cars/hr</span>
             </div>
             <div class="progress-track">
               <div id="barX3" class="progress-fill" style="width: 56%;"></div>
@@ -916,8 +1136,8 @@
 
           <div class="road-card">
             <div class="road-card-top">
-              <span class="road-title">Corridor D → A (x₄)</span>
-              <span id="tileX4" class="road-flow">150 v/h</span>
+              <span class="road-title">Road D → A (x₄)</span>
+              <span id="tileX4" class="road-flow">150 cars/hr</span>
             </div>
             <div class="progress-track">
               <div id="barX4" class="progress-fill" style="width: 19%;"></div>
@@ -925,12 +1145,10 @@
           </div>
         </div>
 
-        <!-- Diagnosis Status -->
         <div id="resultAlert" class="diagnosis-banner" style="background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: #a7f3d0;">
-          <strong>Verified Grid:</strong> Unique non-negative flow conserved at all 4 junctions.
+          <strong>Smooth Traffic:</strong> Every intersection has equal cars entering and leaving.
         </div>
 
-        <!-- Live Linear Equation Verification -->
         <div class="proof-box" id="equationLog">
           <div>[A] 400 + 150 = 550 ✓</div>
           <div>[B] 550 = 300 + 250 ✓</div>
@@ -941,20 +1159,125 @@
     </div>
   </section>
 
-  <!-- Fullscreen 3D Canvas -->
+  <!-- =========================================================
+       INTERACTIVE PROJECT GUIDE & ARCHITECTURE EXPLORER
+       ========================================================= -->
+  <div id="guideModal">
+    <div class="guide-card">
+      <div class="guide-header">
+        <div>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:#fbbf24; letter-spacing:0.15em;">INTERACTIVE DOCUMENTATION</span>
+          <h3 style="font-family:'Space Grotesk',sans-serif; color:#fffbeb; font-size:1.3rem; letter-spacing:0.06em;">ZERO JAM — SYSTEM WALKTHROUGH</h3>
+        </div>
+        <button id="closeGuideBtn" class="hud-icon-btn">✕ CLOSE</button>
+      </div>
+
+      <div class="guide-tabs">
+        <button class="guide-tab-btn active" data-pane="paneMath">01 // FLOW MATH & LOGIC</button>
+        <button class="guide-tab-btn" data-pane="pane3D">02 // 3D GLOBE & MAP TECH</button>
+        <button class="guide-tab-btn" data-pane="paneQA">03 // JUDGE Q&A PREP</button>
+      </div>
+
+      <div class="guide-body">
+        <!-- TAB 1: FLOW MATH & LOGIC -->
+        <div class="guide-pane active" id="paneMath">
+          <div class="guide-block">
+            <h4>What Problem Does ZERO JAM Solve?</h4>
+            <p>
+              Real-world city intersections often have broken or missing road sensors. Instead of guessing traffic counts, ZERO JAM uses <strong>flow conservation</strong> (just like Kirchhoff's current law in circuits): at every junction, total vehicles entering must equal total vehicles leaving.
+            </p>
+          </div>
+
+          <div class="guide-block">
+            <h4>The 4-Junction Conservation Equations</h4>
+            <p>For our closed loop (A → B → C → D → A), the solver enforces four balance rules simultaneously:</p>
+            <div class="formula-strip">
+              Junction A:  In_A + x₄ = x₁<br/>
+              Junction B:  x₁ = Out_B + x₂<br/>
+              Junction C:  x₂ + In_C = x₃<br/>
+              Junction D:  x₃ = Out_D + x₄
+            </div>
+          </div>
+
+          <div class="guide-block">
+            <h4>How the 3 Network States Work</h4>
+            <ul>
+              <li><strong>Optimal Flow (Unique Solution):</strong> Total city entry equals total exit, and sensor <em>x₄</em> is active. Every road gets an exact non-negative traffic volume.</li>
+              <li><strong>Offline Sensor (Infinite Parametric Solutions):</strong> When sensor <em>x₄</em> goes offline, 4 junctions yield 3 independent equations (rank 3). The solver sets <em>x₄ = t</em>, computes the minimum safe threshold <em>t ≥ t_min</em> so no one-way road goes negative, and unlocks a live simulation slider.</li>
+              <li><strong>Traffic Conflict (No Solution / Reverse Flow):</strong> Flags impossible boundary counts (where entry ≠ exit) or negative flows, and provides a 1-click <strong>Auto-Balance</strong> fix.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TAB 2: 3D GLOBE & MAP ARCHITECTURE -->
+        <div class="guide-pane" id="pane3D">
+          <div class="guide-block">
+            <h4>85,000-Particle Fibonacci Earth Globe</h4>
+            <p>
+              Standard latitude/longitude grids bunch dots tightly at the North and South Poles. ZERO JAM uses the <strong>Fibonacci Sphere Lattice</strong> (based on the Golden Ratio φ) to distribute 85,000 golden dots evenly across Earth's surface, sampling a real landmass mask so coastlines and 22 global megacities glow brightly in a single GPU draw call.
+            </p>
+          </div>
+
+          <div class="guide-block">
+            <h4>Custom GLSL Shaders & Transit Arcs</h4>
+            <p>
+              Two custom WebGL shaders wrap the Earth sphere: a directional <strong>Fresnel rim shader</strong> that illuminates the upper-right horizon in warm gold, and a back-side <strong>atmospheric corona halo</strong>. Curved <code>QuadraticBezierCurve3</code> arcs link major hubs with live animated light pulses.
+            </p>
+          </div>
+
+          <div class="guide-block">
+            <h4>2048×2048 Procedural Tokyo/Amsterdam City Atlas</h4>
+            <p>
+              To keep frame rates smooth without heavy 3D geometry, the city street network is painted once onto an offscreen <strong>2048×2048 HTML5 Canvas</strong> using additive blending—generating organic ring beltways, radial expressways, rotated neighborhood blocks, a dark river channel, and 260 live vehicles gliding along 3D spline paths.
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 3: JUDGE Q&A / VIVA PREP -->
+        <div class="guide-pane" id="paneQA">
+          <details class="qa-item" open>
+            <summary>Why do 4 junctions give 3 independent equations instead of 4?</summary>
+            <p>
+              When you add all four junction equations together, every internal road variable (x₁, x₂, x₃, x₄) cancels out, leaving the global boundary balance condition (In_A + In_C = Out_B + Out_D). That means the system matrix has rank 3—so if one loop sensor (x₄) goes offline, there is 1 free parameter (t) representing circulating loop traffic.
+            </p>
+          </details>
+
+          <details class="qa-item">
+            <summary>How does the app stay fast with 85,000 3D particles in one HTML file?</summary>
+            <p>
+              Instead of creating 85,000 separate mesh objects, all coordinates and RGB vertex colors are stored in typed <code>Float32BufferAttribute</code> arrays inside a single <code>THREE.Points</code> buffer geometry, rendering the entire planet in one GPU draw call.
+            </p>
+          </details>
+
+          <details class="qa-item">
+            <summary>What happens if the external Earth texture fails to load offline?</summary>
+            <p>
+              The loader includes an automatic <code>onerror</code> fallback that switches to a procedural continent generator using warped latitude/longitude coordinates, ensuring the golden Earth renders even without internet access.
+            </p>
+          </details>
+
+          <details class="qa-item">
+            <summary>How could ZERO JAM scale to an entire city with 100+ intersections?</summary>
+            <p>
+              For an arbitrary N-junction graph, we can replace the closed-form 4-node solver with a general <strong>Gaussian Elimination (Reduced Row Echelon Form)</strong> matrix solver in JavaScript to automatically separate pivot roads from free-parameter loops, and feed it real-time city loop-detector APIs.
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <canvas id="c"></canvas>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     const canvas = document.getElementById('c');
     const overlay = document.getElementById('overlay');
+    const skipHint = document.getElementById('skipHint');
     const enterDashboardBtn = document.getElementById('enterDashboardBtn');
     const backToHeroBtn = document.getElementById('backToHeroBtn');
     const dashboard = document.getElementById('dashboard');
 
-    // =========================================================
-    // 1. THREE.JS GLOBE + TOKYO/AMSTERDAM TRAFFIC MAP
-    // =========================================================
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1245,7 +1568,6 @@
     }));
     scene.add(starDust);
 
-    // High-Res Tokyo / Amsterdam Cartography Map
     const cityGroup = new THREE.Group();
     cityGroup.visible = false;
     scene.add(cityGroup);
@@ -1395,10 +1717,7 @@
       size: 0.24, map: dotTex, color: 0xfffbeb, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
     })));
 
-    // =========================================================
-    // 2. INTRO TIMELINE & DASHBOARD NAVIGATION
-    // =========================================================
-    const startTime = performance.now();
+    let startTime = performance.now();
     let shown = false;
 
     globeGroup.visible = true;
@@ -1407,8 +1726,30 @@
     camera.position.set(0, 0.15, 7.6);
     camera.lookAt(0, 0, 0);
 
+    function finishIntroImmediately() {
+      if (shown) return;
+      startTime = performance.now() - 5000;
+      globeGroup.visible = false;
+      cityGroup.visible = true;
+      camera.position.set(0, 15.5, 11.5);
+      camera.lookAt(0, 0, 0);
+      shown = true;
+      skipHint.classList.add('hide');
+      overlay.classList.add('show');
+    }
+
+    skipHint.onclick = finishIntroImmediately;
+    canvas.addEventListener('click', () => { if (!shown) finishIntroImmediately(); });
+    window.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'Enter') && !shown) {
+        e.preventDefault();
+        finishIntroImmediately();
+      }
+    });
+
     enterDashboardBtn.onclick = () => {
       overlay.classList.add('hidden-hero');
+      skipHint.classList.add('hide');
       dashboard.classList.add('active');
       solveTraffic();
     };
@@ -1418,6 +1759,21 @@
       overlay.classList.remove('hidden-hero');
       overlay.classList.add('show');
     };
+
+    // Project Guide Modal & Tabs Logic
+    const guideModal = document.getElementById('guideModal');
+    document.getElementById('openGuideBtn').onclick = () => guideModal.classList.add('open');
+    document.getElementById('closeGuideBtn').onclick = () => guideModal.classList.remove('open');
+    guideModal.onclick = (e) => { if (e.target === guideModal) guideModal.classList.remove('open'); };
+
+    document.querySelectorAll('.guide-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.guide-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.guide-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.pane).classList.add('active');
+      });
+    });
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1446,6 +1802,7 @@
 
         if (t >= 4.4 && !shown) {
           shown = true;
+          skipHint.classList.add('hide');
           overlay.classList.add('show');
         }
       }
@@ -1473,20 +1830,49 @@
       renderer.render(scene, camera);
     }
 
-    // =========================================================
-    // 3. TELEMETRY GRAPH ENGINE (BAR CAPACITY + PARAMETRIC CURVE)
-    // =========================================================
+    window.focusInput = function(inputId, boxId) {
+      const inp = document.getElementById(inputId);
+      const box = document.getElementById(boxId);
+      if (inp.disabled) {
+        document.getElementById('offlineCheck').checked = false;
+        toggleOfflineSensor(false);
+      }
+      inp.focus();
+      inp.select();
+      box.classList.add('highlight-pulse');
+      setTimeout(() => box.classList.remove('highlight-pulse'), 900);
+    };
+
     const chartCanvas = document.getElementById('telemetryChart');
     const chartCtx = chartCanvas.getContext('2d');
     const chartCaption = document.getElementById('chartCaption');
 
     let latestChartState = {
-      mode: 'valid', // 'valid' | 'param' | 'error'
+      mode: 'valid',
       values: [550, 250, 450, 150],
       offsets: [400, 100, 300],
       minT: 0,
       tVal: 100
     };
+    let hoverBarIndex = -1;
+
+    chartCanvas.addEventListener('mousemove', (e) => {
+      const rect = chartCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const plotW = rect.width - 72;
+      const slotW = plotW / 4;
+      const idx = Math.floor((mx - 48) / slotW);
+      const nextIdx = idx >= 0 && idx < 4 ? idx : -1;
+      if (nextIdx !== hoverBarIndex) {
+        hoverBarIndex = nextIdx;
+        renderTelemetryGraph();
+      }
+    });
+
+    chartCanvas.addEventListener('mouseleave', () => {
+      hoverBarIndex = -1;
+      renderTelemetryGraph();
+    });
 
     function renderTelemetryGraph() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1505,14 +1891,12 @@
 
       chartCtx.clearRect(0, 0, W, H);
 
-      // Mode B: Parametric Solution Space Line Graph (when x4 is offline)
       if (latestChartState.mode === 'param') {
-        chartCaption.textContent = 'PARAMETRIC SOLUTION SPACE: CORRIDOR FLOWS AS A FUNCTION OF t (x₄)';
+        chartCaption.textContent = 'PARAMETRIC CURVES: HOW ALL 4 ROADS CHANGE AS YOU DRAG SLIDER t';
         const { offsets, minT, tVal } = latestChartState;
         const maxT = Math.max(minT + 400, tVal + 150, 500);
-        const maxY = Math.max(850, ...offsets.map(o => o + maxT) , maxT) * 1.08;
+        const maxY = Math.max(850, ...offsets.map(o => o + maxT), maxT) * 1.08;
 
-        // Horizontal grid & Y labels
         chartCtx.strokeStyle = 'rgba(251, 191, 36, 0.08)';
         chartCtx.fillStyle = 'rgba(254, 243, 199, 0.5)';
         chartCtx.font = '10px "JetBrains Mono", monospace';
@@ -1521,81 +1905,60 @@
         for (let s = 0; s <= 4; s++) {
           const val = Math.round((maxY / 4) * s);
           const y = padT + plotH - (val / maxY) * plotH;
-          chartCtx.beginPath();
-          chartCtx.moveTo(padL, y);
-          chartCtx.lineTo(W - padR, y);
-          chartCtx.stroke();
+          chartCtx.beginPath(); chartCtx.moveTo(padL, y); chartCtx.lineTo(W - padR, y); chartCtx.stroke();
           chartCtx.fillText(val, padL - 8, y + 3);
         }
 
-        // Congestion threshold line at 800 v/h
         const capY = padT + plotH - (800 / maxY) * plotH;
         chartCtx.save();
         chartCtx.setLineDash([5, 5]);
-        chartCtx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
-        chartCtx.beginPath();
-        chartCtx.moveTo(padL, capY);
-        chartCtx.lineTo(W - padR, capY);
-        chartCtx.stroke();
+        chartCtx.strokeStyle = 'rgba(251, 113, 133, 0.65)';
+        chartCtx.beginPath(); chartCtx.moveTo(padL, capY); chartCtx.lineTo(W - padR, capY); chartCtx.stroke();
         chartCtx.fillStyle = '#fb7185';
         chartCtx.textAlign = 'left';
-        chartCtx.fillText('CAP 800', padL + 6, capY - 5);
+        chartCtx.fillText('LIMIT 800', padL + 6, capY - 5);
         chartCtx.restore();
 
-        // Plot lines for x1(t), x2(t), x3(t), x4(t)
         const series = [
-          { label: 'x₁(t)', off: offsets[0], color: '#fde047' },
-          { label: 'x₂(t)', off: offsets[1], color: '#38bdf8' },
-          { label: 'x₃(t)', off: offsets[2], color: '#34d399' },
-          { label: 'x₄=t',  off: 0,          color: '#c084fc' }
+          { label: 'x₁', off: offsets[0], color: '#fde047' },
+          { label: 'x₂', off: offsets[1], color: '#38bdf8' },
+          { label: 'x₃', off: offsets[2], color: '#34d399' },
+          { label: 'x₄', off: 0,          color: '#c084fc' }
         ];
 
         const xAt = (t) => padL + ((t - minT) / (maxT - minT)) * plotW;
         const yAt = (v) => padT + plotH - (v / maxY) * plotH;
 
         series.forEach((ser) => {
-          const yStart = yAt(ser.off + minT);
-          const yEnd = yAt(ser.off + maxT);
-
           chartCtx.save();
           chartCtx.strokeStyle = ser.color;
           chartCtx.lineWidth = 2.2;
-          chartCtx.shadowColor = ser.color;
-          chartCtx.shadowBlur = 8;
           chartCtx.beginPath();
-          chartCtx.moveTo(xAt(minT), yStart);
-          chartCtx.lineTo(xAt(maxT), yEnd);
+          chartCtx.moveTo(xAt(minT), yAt(ser.off + minT));
+          chartCtx.lineTo(xAt(maxT), yAt(ser.off + maxT));
           chartCtx.stroke();
 
-          // Live slider dot
           const curY = yAt(ser.off + tVal);
           const curX = xAt(tVal);
           chartCtx.fillStyle = '#ffffff';
-          chartCtx.beginPath();
-          chartCtx.arc(curX, curY, 4, 0, Math.PI * 2);
-          chartCtx.fill();
+          chartCtx.beginPath(); chartCtx.arc(curX, curY, 4, 0, Math.PI * 2); chartCtx.fill();
 
           chartCtx.fillStyle = ser.color;
           chartCtx.textAlign = 'left';
-          chartCtx.fillText(ser.label, W - padR - 36, yEnd - 5);
+          chartCtx.fillText(ser.label, W - padR - 22, yAt(ser.off + maxT) - 4);
           chartCtx.restore();
         });
 
-        // Vertical slider indicator line at current tVal
         const curX = xAt(tVal);
         chartCtx.save();
         chartCtx.setLineDash([3, 3]);
         chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        chartCtx.beginPath();
-        chartCtx.moveTo(curX, padT);
-        chartCtx.lineTo(curX, padT + plotH);
-        chartCtx.stroke();
+        chartCtx.beginPath(); chartCtx.moveTo(curX, padT); chartCtx.lineTo(curX, padT + plotH); chartCtx.stroke();
         chartCtx.fillStyle = '#38bdf8';
         chartCtx.textAlign = 'center';
-        chartCtx.fillText(`t = ${tVal}`, curX, padT - 8);
+        chartCtx.fillText(`t = ${tVal} cars/hr`, curX, padT - 8);
         chartCtx.restore();
 
-        // X-axis labels
         chartCtx.fillStyle = 'rgba(254, 243, 199, 0.65)';
         chartCtx.textAlign = 'center';
         chartCtx.fillText(`min t = ${minT}`, padL + 24, H - 12);
@@ -1603,12 +1966,10 @@
         return;
       }
 
-      // Mode A / Error: 4-Corridor Volume vs Capacity Bar Chart
-      chartCaption.textContent = 'CORRIDOR VOLUME (VEH/HR) VS. 800 V/H CONGESTION THRESHOLD';
+      chartCaption.textContent = 'HOVER OVER BARS FOR DETAILS • DASHED LINE = 800 CARS/HR CONGESTION LIMIT';
       const vals = latestChartState.values;
       const maxVal = Math.max(950, ...vals.map(v => Math.abs(v) * 1.15));
 
-      // Grid lines
       chartCtx.strokeStyle = 'rgba(251, 191, 36, 0.08)';
       chartCtx.fillStyle = 'rgba(254, 243, 199, 0.5)';
       chartCtx.font = '10px "JetBrains Mono", monospace';
@@ -1617,23 +1978,16 @@
       for (let s = 0; s <= 4; s++) {
         const v = Math.round((maxVal / 4) * s);
         const y = padT + plotH - (v / maxVal) * plotH;
-        chartCtx.beginPath();
-        chartCtx.moveTo(padL, y);
-        chartCtx.lineTo(W - padR, y);
-        chartCtx.stroke();
+        chartCtx.beginPath(); chartCtx.moveTo(padL, y); chartCtx.lineTo(W - padR, y); chartCtx.stroke();
         chartCtx.fillText(v, padL - 8, y + 3);
       }
 
-      // 800 v/h Congestion Threshold Line
       const capY = padT + plotH - (800 / maxVal) * plotH;
       chartCtx.save();
       chartCtx.setLineDash([6, 5]);
       chartCtx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
       chartCtx.lineWidth = 1.5;
-      chartCtx.beginPath();
-      chartCtx.moveTo(padL, capY);
-      chartCtx.lineTo(W - padR, capY);
-      chartCtx.stroke();
+      chartCtx.beginPath(); chartCtx.moveTo(padL, capY); chartCtx.lineTo(W - padR, capY); chartCtx.stroke();
       chartCtx.fillStyle = '#fb7185';
       chartCtx.textAlign = 'right';
       chartCtx.fillText('CONGESTION LIMIT (800)', W - padR, capY - 6);
@@ -1641,11 +1995,12 @@
 
       const labels = ['x₁ (A→B)', 'x₂ (B→C)', 'x₃ (C→D)', 'x₄ (D→A)'];
       const slotW = plotW / 4;
-      const barW = Math.min(54, slotW * 0.48);
+      const barW = Math.min(56, slotW * 0.5);
 
       vals.forEach((v, idx) => {
         const centerX = padL + slotW * idx + slotW / 2;
         const isErr = latestChartState.mode === 'error' || v < 0;
+        const isHovered = hoverBarIndex === idx;
         const safeV = isErr ? maxVal * 0.25 : Math.max(0, v);
         const barH = (safeV / maxVal) * plotH;
         const x = centerX - barW / 2;
@@ -1654,35 +2009,37 @@
         const grad = chartCtx.createLinearGradient(0, y, 0, padT + plotH);
         if (isErr || v > 800) {
           grad.addColorStop(0, '#fb7185');
-          grad.addColorStop(1, 'rgba(225, 29, 72, 0.18)');
+          grad.addColorStop(1, 'rgba(225, 29, 72, 0.2)');
         } else {
-          grad.addColorStop(0, '#fde047');
-          grad.addColorStop(1, 'rgba(245, 158, 11, 0.16)');
+          grad.addColorStop(0, isHovered ? '#ffffff' : '#fde047');
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0.18)');
         }
 
         chartCtx.save();
         chartCtx.fillStyle = grad;
         chartCtx.shadowColor = isErr || v > 800 ? '#fb7185' : '#fbbf24';
-        chartCtx.shadowBlur = 14;
+        chartCtx.shadowBlur = isHovered ? 22 : 12;
         chartCtx.beginPath();
         chartCtx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
         chartCtx.fill();
         chartCtx.restore();
 
-        // Top value label
+        const pct = Math.round((v / 800) * 100);
         chartCtx.fillStyle = isErr ? '#fb7185' : '#fffbeb';
         chartCtx.font = 'bold 11px "JetBrains Mono", monospace';
         chartCtx.textAlign = 'center';
-        chartCtx.fillText(latestChartState.mode === 'error' ? 'ERR' : `${v}`, centerX, y - 7);
+        chartCtx.fillText(
+          latestChartState.mode === 'error' ? 'ERR' : (isHovered ? `${v} (${pct}%)` : `${v}`),
+          centerX,
+          y - 7
+        );
 
-        // X-axis label
-        chartCtx.fillStyle = 'rgba(254, 243, 199, 0.75)';
+        chartCtx.fillStyle = isHovered ? '#fde047' : 'rgba(254, 243, 199, 0.75)';
         chartCtx.font = '11px "JetBrains Mono", monospace';
         chartCtx.fillText(labels[idx], centerX, H - 14);
       });
     }
 
-    // Center View Toggle (Topology <-> Analytics Graph)
     const tabTopology = document.getElementById('tabTopology');
     const tabGraph = document.getElementById('tabGraph');
     const viewTopology = document.getElementById('viewTopology');
@@ -1703,14 +2060,13 @@
       renderTelemetryGraph();
     };
 
-    // =========================================================
-    // 4. TELEMETRY DASHBOARD SOLVER & VISUALIZER
-    // =========================================================
     const inAEl = document.getElementById('inA');
     const outBEl = document.getElementById('outB');
     const inCEl = document.getElementById('inC');
     const outDEl = document.getElementById('outD');
     const roadX4El = document.getElementById('roadX4');
+    const offlineCheck = document.getElementById('offlineCheck');
+    const x4UnitLabel = document.getElementById('x4UnitLabel');
 
     const paramSliderBox = document.getElementById('paramSliderBox');
     const paramSlider = document.getElementById('paramSlider');
@@ -1721,6 +2077,37 @@
     const equationLog = document.getElementById('equationLog');
 
     const ROAD_CAPACITY = 800;
+
+    function toggleOfflineSensor(isOffline) {
+      if (isOffline) {
+        roadX4El.dataset.prev = roadX4El.value || '150';
+        roadX4El.value = '';
+        roadX4El.placeholder = 'Sensor Offline (Using Slider t)';
+        roadX4El.disabled = true;
+        x4UnitLabel.textContent = 'OFFLINE';
+      } else {
+        roadX4El.disabled = false;
+        roadX4El.value = roadX4El.dataset.prev || '150';
+        roadX4El.placeholder = '';
+        x4UnitLabel.textContent = 'cars/hr';
+      }
+      solveTraffic();
+    }
+
+    offlineCheck.addEventListener('change', (e) => {
+      setActiveTab(null);
+      toggleOfflineSensor(e.target.checked);
+    });
+
+    window.autoBalanceGrid = function() {
+      const inA = parseFloat(inAEl.value) || 0;
+      const outB = parseFloat(outBEl.value) || 0;
+      const inC = parseFloat(inCEl.value) || 0;
+      const neededOutD = Math.max(0, inA + inC - outB);
+      outDEl.value = neededOutD;
+      setActiveTab(null);
+      solveTraffic();
+    };
 
     function updateSVGTopology(strokeColor, baseColor, markerUrl, animDuration) {
       for (let i = 1; i <= 4; i++) {
@@ -1761,20 +2148,20 @@
       const outB = parseFloat(outBEl.value) || 0;
       const inC = parseFloat(inCEl.value) || 0;
       const outD = parseFloat(outDEl.value) || 0;
-      const rawX4 = roadX4El.value.trim();
+      const isOffline = offlineCheck.checked || roadX4El.value.trim() === '';
 
       const totalIn = inA + inC;
       const totalOut = outB + outD;
       const delta = totalIn - totalOut;
 
-      document.getElementById('totalIn').textContent = `${totalIn} v/h`;
-      document.getElementById('totalOut').textContent = `${totalOut} v/h`;
+      document.getElementById('totalIn').textContent = `${totalIn} cars/hr`;
+      document.getElementById('totalOut').textContent = `${totalOut} cars/hr`;
       const netEl = document.getElementById('netDelta');
       if (Math.abs(delta) < 1e-6) {
-        netEl.textContent = '0 (BALANCED)';
+        netEl.textContent = 'BALANCED';
         netEl.style.color = '#34d399';
       } else {
-        netEl.textContent = `${delta > 0 ? '+' + delta : delta} (IMBALANCED)`;
+        netEl.textContent = `${delta > 0 ? '+' + delta : delta} IMBALANCE`;
         netEl.style.color = '#fb7185';
       }
 
@@ -1783,36 +2170,37 @@
       document.getElementById('svgInC').textContent = `IN: ${inC}`;
       document.getElementById('svgOutD').textContent = `OUT: ${outD}`;
 
-      // 1. Inconsistent Network (No Solution)
       if (Math.abs(delta) > 1e-6) {
         paramSliderBox.classList.remove('visible');
         statusBadge.className = 'status-chip chip-error';
-        statusBadge.textContent = '✕ NO SOLUTION';
+        statusBadge.textContent = '✕ IMBALANCED FLOW';
 
         resultAlert.style.background = 'rgba(251, 113, 133, 0.12)';
         resultAlert.style.border = '1px solid rgba(251, 113, 133, 0.38)';
         resultAlert.style.color = '#fecdd3';
-        resultAlert.innerHTML = `<strong>Gridlock Imbalance:</strong> Total inflow (${totalIn}) ≠ total outflow (${totalOut}). Conservation violated.`;
+        resultAlert.innerHTML = `
+          <strong>Gridlock Warning:</strong> ${totalIn} cars enter the city, but ${totalOut} leave.
+          <br/><button class="autofix-btn" onclick="autoBalanceGrid()">⚡ Auto-Balance Exit D</button>
+        `;
 
         updateSVGTopology('#fb7185', 'rgba(251,113,133,0.2)', 'url(#arrowRed)', '0s');
         ['tileX1', 'tileX2', 'tileX3', 'tileX4'].forEach(id => {
           const el = document.getElementById(id);
-          el.textContent = 'CONFLICT';
+          el.textContent = 'BLOCKED';
           el.style.color = '#fb7185';
         });
         ['barX1', 'barX2', 'barX3', 'barX4'].forEach(id => updateProgressBar(id, 0, 'error'));
         ['svgX1', 'svgX2', 'svgX3', 'svgX4'].forEach((id, idx) => {
-          document.getElementById(id).textContent = `x${idx + 1} = ERR`;
+          document.getElementById(id).textContent = `x${idx + 1} = !`;
         });
-        equationLog.innerHTML = `<div style="color:#fb7185;">Σ Inflow (${totalIn}) ≠ Σ Outflow (${totalOut})<br/>System is mathematically inconsistent.</div>`;
+        equationLog.innerHTML = `<div style="color:#fb7185;">Cars Entering (${totalIn}) ≠ Cars Leaving (${totalOut})<br/>Adjust entries/exits or click Auto-Balance.</div>`;
 
         latestChartState = { mode: 'error', values: [0, 0, 0, 0] };
         if (viewGraph.classList.contains('active')) renderTelemetryGraph();
         return;
       }
 
-      // 2. Parametric Family (Infinite Solutions when x4 is offline)
-      if (rawX4 === '') {
+      if (isOffline) {
         const off1 = inA;
         const off2 = inA - outB;
         const off3 = inA - outB + inC;
@@ -1822,37 +2210,35 @@
         paramSlider.min = minT;
         if (parseFloat(paramSlider.value) < minT) paramSlider.value = minT;
         const tVal = parseFloat(paramSlider.value);
-        paramTVal.textContent = `t = ${tVal} v/h (min ${minT})`;
+        paramTVal.textContent = `${tVal} cars/hr (min ${minT})`;
 
         const x1 = off1 + tVal;
         const x2 = off2 + tVal;
         const x3 = off3 + tVal;
 
         statusBadge.className = 'status-chip chip-param';
-        statusBadge.textContent = '∞ INFINITE SOLUTIONS';
+        statusBadge.textContent = '∞ PARAMETRIC MODE';
 
         resultAlert.style.background = 'rgba(56, 189, 248, 0.12)';
         resultAlert.style.border = '1px solid rgba(56, 189, 248, 0.38)';
         resultAlert.style.color = '#bae6fd';
-        resultAlert.innerHTML = `<strong>Sensor x₄ Offline:</strong> Network admits infinite valid states for <strong>t ≥ ${minT}</strong>. Slide <strong>t</strong> to simulate loop circulation.`;
+        resultAlert.innerHTML = `<strong>Sensor x₄ Offline:</strong> Any loop flow <strong>t ≥ ${minT}</strong> keeps all intersections balanced. Drag the slider to simulate.`;
 
         updateSVGTopology('#38bdf8', 'rgba(56,189,248,0.2)', 'url(#arrowCyan)', '1s');
 
         const vals = [x1, x2, x3, tVal];
-        const formulas = [`${off1}+t`, `${off2}+t`, `${off3}+t`, 't'];
         vals.forEach((v, idx) => {
           const tile = document.getElementById(`tileX${idx + 1}`);
-          tile.textContent = `${v} v/h (${formulas[idx]})`;
+          tile.textContent = `${v} cars/hr`;
           tile.style.color = '#38bdf8';
           updateProgressBar(`barX${idx + 1}`, v, 'param');
           document.getElementById(`svgX${idx + 1}`).textContent = `x${idx + 1} = ${v}`;
         });
 
         equationLog.innerHTML = `
-          <div style="color:#38bdf8;">Parametric Solution (t ≥ ${minT}):</div>
-          <div>x₁ = ${off1} + t = <strong>${x1}</strong></div>
-          <div>x₂ = ${off2} + t = <strong>${x2}</strong></div>
-          <div>x₃ = ${off3} + t = <strong>${x3}</strong> | x₄ = ${tVal} ✓</div>
+          <div style="color:#38bdf8;">Parametric Solution (t = ${tVal}):</div>
+          <div>x₁ = ${off1} + t = <strong>${x1}</strong> | x₂ = ${off2} + t = <strong>${x2}</strong></div>
+          <div>x₃ = ${off3} + t = <strong>${x3}</strong> | x₄ = <strong>${tVal}</strong> ✓</div>
         `;
 
         latestChartState = { mode: 'param', offsets: [off1, off2, off3], minT, tVal, values: vals };
@@ -1860,14 +2246,14 @@
         return;
       }
 
-      // 3. Unique Solution (x4 provided)
       paramSliderBox.classList.remove('visible');
-      const x4 = parseFloat(rawX4);
+      const x4 = parseFloat(roadX4El.value) || 0;
       const x1 = inA + x4;
       const x2 = x1 - outB;
       const x3 = x2 + inC;
 
       const hasNegative = x1 < 0 || x2 < 0 || x3 < 0 || x4 < 0;
+      const hasCongestion = x1 > ROAD_CAPACITY || x2 > ROAD_CAPACITY || x3 > ROAD_CAPACITY || x4 > ROAD_CAPACITY;
 
       if (hasNegative) {
         statusBadge.className = 'status-chip chip-error';
@@ -1875,21 +2261,29 @@
         resultAlert.style.background = 'rgba(251, 113, 133, 0.12)';
         resultAlert.style.border = '1px solid rgba(251, 113, 133, 0.38)';
         resultAlert.style.color = '#fecdd3';
-        resultAlert.innerHTML = `<strong>Physical Violation:</strong> Sensor x₄ = ${x4} forces a one-way corridor below 0 vehicles/hr.`;
+        resultAlert.innerHTML = `<strong>Impossible Direction:</strong> Sensor x₄ = ${x4} forces traffic backward on a one-way road.`;
         updateSVGTopology('#fb7185', 'rgba(251,113,133,0.2)', 'url(#arrowRed)', '0s');
+      } else if (hasCongestion) {
+        statusBadge.className = 'status-chip chip-param';
+        statusBadge.textContent = '⚠ HEAVY CONGESTION';
+        resultAlert.style.background = 'rgba(245, 158, 11, 0.14)';
+        resultAlert.style.border = '1px solid rgba(245, 158, 11, 0.45)';
+        resultAlert.style.color = '#fde68a';
+        resultAlert.innerHTML = `<strong>Balanced but Crowded:</strong> Flow is valid, but one or more roads exceed the 800 cars/hr capacity limit.`;
+        updateSVGTopology('#fbbf24', 'rgba(251,191,36,0.22)', 'url(#arrowGold)', '1.5s');
       } else {
         statusBadge.className = 'status-chip chip-valid';
-        statusBadge.textContent = '● UNIQUE SOLUTION';
+        statusBadge.textContent = '● OPTIMAL FLOW';
         resultAlert.style.background = 'rgba(52, 211, 153, 0.12)';
         resultAlert.style.border = '1px solid rgba(52, 211, 153, 0.35)';
         resultAlert.style.color = '#a7f3d0';
-        resultAlert.innerHTML = `<strong>Verified Grid:</strong> Unique non-negative flow conserved at all 4 junctions.`;
+        resultAlert.innerHTML = `<strong>Smooth Traffic:</strong> Every intersection has equal cars entering and leaving.`;
         updateSVGTopology('#fbbf24', 'rgba(251,191,36,0.22)', 'url(#arrowGold)', '1.1s');
       }
 
       [x1, x2, x3, x4].forEach((v, idx) => {
         const tile = document.getElementById(`tileX${idx + 1}`);
-        tile.textContent = `${v} v/h`;
+        tile.textContent = `${v} cars/hr`;
         tile.style.color = v < 0 ? '#fb7185' : '#fbbf24';
         updateProgressBar(`barX${idx + 1}`, v, v < 0 ? 'error' : 'valid');
         document.getElementById(`svgX${idx + 1}`).textContent = `x${idx + 1} = ${v}`;
@@ -1906,10 +2300,6 @@
       if (viewGraph.classList.contains('active')) renderTelemetryGraph();
     }
 
-    document.getElementById('solveBtn').onclick = () => {
-      setActiveTab(null);
-      solveTraffic();
-    };
     paramSlider.oninput = solveTraffic;
 
     [inAEl, outBEl, inCEl, outDEl, roadX4El].forEach(inp => {
@@ -1919,20 +2309,30 @@
       });
     });
 
-    document.getElementById('presetBalanced').onclick = () => {
+    function applyBalancedPreset() {
       setActiveTab('presetBalanced');
+      offlineCheck.checked = false;
+      roadX4El.disabled = false;
+      x4UnitLabel.textContent = 'cars/hr';
       inAEl.value = 400; outBEl.value = 300; inCEl.value = 200; outDEl.value = 300; roadX4El.value = 150;
       solveTraffic();
-    };
+    }
+
+    document.getElementById('presetBalanced').onclick = applyBalancedPreset;
+    document.getElementById('resetDefaultBtn').onclick = applyBalancedPreset;
+
     document.getElementById('presetInfinite').onclick = () => {
       setActiveTab('presetInfinite');
-      inAEl.value = 400; outBEl.value = 300; inCEl.value = 200; outDEl.value = 300; roadX4El.value = '';
-      solveTraffic();
-      // Auto-switch to Analytics Graph so the parametric curves shine immediately
-      tabGraph.click();
+      inAEl.value = 400; outBEl.value = 300; inCEl.value = 200; outDEl.value = 300;
+      offlineCheck.checked = true;
+      toggleOfflineSensor(true);
     };
+
     document.getElementById('presetConflict').onclick = () => {
       setActiveTab('presetConflict');
+      offlineCheck.checked = false;
+      roadX4El.disabled = false;
+      x4UnitLabel.textContent = 'cars/hr';
       inAEl.value = 500; outBEl.value = 200; inCEl.value = 150; outDEl.value = 300; roadX4El.value = 100;
       solveTraffic();
     };
